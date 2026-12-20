@@ -185,6 +185,9 @@ table.kom{width:100%;border-collapse:collapse;font-size:.92rem}
 table.kom td{padding:7px 6px;border-bottom:1px solid var(--linje);vertical-align:top}
 table.kom td:first-child{font-weight:600;white-space:nowrap}
 .nok{color:var(--lilla)}
+table.kom tr.gruppe td{font-weight:700;color:var(--tekst2);font-size:.78rem;text-transform:uppercase;letter-spacing:.06em;padding-top:16px;border-bottom:0}
+.eksempel{background:var(--flate2);border:1px solid var(--linje);border-radius:12px;padding:10px 12px;font-size:.9rem;line-height:1.7;margin-bottom:10px}
+.eksempel i{color:var(--tekst2)}
 code{background:var(--flate2);border:1px solid var(--linje);border-radius:6px;padding:0 5px;font-size:.88em}
 
 /* ---------- Melding ---------- */
@@ -213,6 +216,9 @@ code{background:var(--flate2);border:1px solid var(--linje);border-radius:6px;pa
   <div class="rom"></div>
   <button class="ikonknapp" id="lagreknapp" title="Lagre eller åpne fil" aria-label="Lagre eller åpne fil">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg>
+  </button>
+  <button class="ikonknapp" id="komknapp" title="Talekommandoer" aria-label="Talekommandoer">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.5" cy="6" r="1"/><circle cx="3.5" cy="12" r="1"/><circle cx="3.5" cy="18" r="1"/></svg>
   </button>
   <button class="ikonknapp" id="innstknapp" title="Hjelp og innstillinger" aria-label="Hjelp og innstillinger">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/></svg>
@@ -1413,7 +1419,7 @@ function utfor(id){
   if (id === "fortsett"){ if (modus !== "dikterer"){ settModus("dikterer"); toast("▶ Fortsetter"); } return; }
   if (id === "avslutt"){ settModus("av"); toast("⏹ Sluttet å lytte"); return; }
   if (id === "claude"){ settModus("av"); $("tilClaude").click(); return; }
-  if (id === "hjelp"){ visHjelp(); return; }
+  if (id === "hjelp"){ visKommandoer(); return; }
   if (FANGST_IDER.has(id)){ startFangst(id); return; }
   if (id === "opp" || id === "midten"){
     if (fangst && fangst.ord.length) fullforFangst();
@@ -1675,6 +1681,31 @@ document.addEventListener("keydown", e => {
   if ((e.ctrlKey || e.metaKey) && e.key === "z" && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)){ e.preventDefault(); angre(); }
 });
 
+// Kommandolisten, som i Diktafon (knappen øverst, eller si «Direktiv hjelp»)
+function visKommandoer(){
+  const sett = inn.tegnord || inn.nokkel, dir = inn.nokkel;
+  let rader = "";
+  for (const k of KOMMANDOER){
+    if (k.gruppe){ rader += `<tr class="gruppe"><td colspan="2">${esc(k.gruppe.replace(/\s*\(.*\)$/, ""))}</td></tr>`; continue; }
+    const forord = TEGN_IDER.has(k.id) ? sett : dir;
+    rader += `<tr><td><span class="nok">${esc(forord)}</span> ${esc(k.vis)}</td><td>${esc(k.hva)}</td></tr>`;
+  }
+  aapnePanel(`
+    <button class="lukk" data-lukk>Lukk</button>
+    <h2>Talekommandoer</h2>
+    <p class="inn"><b>Bygge kartet, tegn, tittel og overskrift:</b> si «${esc(sett)}» først, f.eks. «${esc(sett.toLowerCase())} grein Loft». «${esc(dir)}» virker også.<br>
+    <b>Styring og sletting:</b> si «${esc(dir)}» først, f.eks. «${esc(dir)} slett siste».<br>
+    Står det noe annet etter ordet, skrives det som vanlig tekst. «${esc(sett)} opp» og «${esc(sett)} midten» må sies alene, så «sett opp juletreet» blir et vanlig punkt.</p>
+    <div class="eksempel"><b>Eksempel, rett på kartet:</b><br>
+      «${esc(sett.toLowerCase())} grein Loft» → ny grein, og den blir aktiv<br>
+      «rydde esker» <i>(pause)</i> → punkt under Loft<br>
+      «kaste ski, ${esc(sett.toLowerCase())} ansvarlig Ola» <i>(pause)</i> → punkt med 👤 Ola<br>
+      «${esc(sett.toLowerCase())} dato 22. desember» → 📅 22.12 på siste punkt<br>
+      «${esc(sett.toLowerCase())} under Stue» → hopper til Stue (eller lager den)<br>
+      «${esc(sett.toLowerCase())} midten» → neste ting blir en ny hovedgrein</div>
+    <table class="kom">${rader}</table>`);
+}
+$("komknapp").addEventListener("click", visKommandoer);
 function visHjelp(){
   let rader = "";
   for (const k of KOMMANDOER){
@@ -1693,8 +1724,7 @@ function visHjelp(){
       <li><b>Fortsett på PC:</b> trykk 💾 og «Lagre på Google Disk». Åpne fila i Hjernesprut på PC-en.</li>
     </ol>
     <p class="inn">I kartet kan du trykke på et punkt for å endre tekst, ansvarlig, dato og ferdig, legge til underpunkter, flytte eller slette. Dra for å flytte kartet, og bruk to fingre eller musehjulet for å zoome.</p>
-    <h2 style="margin-top:16px">Talekommandoer</h2>
-    <table class="kom">${rader}</table>
+    <button class="knapp" id="h-kom">📋 Se alle talekommandoer</button>
     <h2 style="margin-top:18px">Innstillinger</h2>
     <div class="felt bryter"><label for="i-forslag">Be Claude foreslå ting jeg har glemt<small>Havner under «Forslag fra Claude»</small></label><input type="checkbox" id="i-forslag" ${inn.forslag ? "checked" : ""}></div>
     <div class="felt"><label for="i-nylinje">Ny linje ved pause i talen</label><select id="i-nylinje">${valg([[0, "Av"], [2, "Etter 2 sekunder"], [3, "Etter 3 sekunder"], [4, "Etter 4 sekunder"], [6, "Etter 6 sekunder"]], inn.nylinje)}</select></div>
@@ -1704,6 +1734,7 @@ function visHjelp(){
       <div class="felt"><label for="i-tegn">Ord foran tegn</label><input type="text" id="i-tegn" value="${esc(inn.tegnord)}"></div>
     </div>
     <div class="felt bryter"><label for="i-vaken">Hold skjermen på mens appen lytter</label><input type="checkbox" id="i-vaken" ${inn.vaken ? "checked" : ""}></div>`);
+  $("h-kom").onclick = visKommandoer;
   $("i-forslag").onchange = e => { inn.forslag = e.target.checked; lagreInn(); };
   $("i-nylinje").onchange = e => { inn.nylinje = +e.target.value; lagreInn(); };
   $("i-pause").onchange = e => { inn.pause = +e.target.value; lagreInn(); };
