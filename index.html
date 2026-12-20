@@ -1,0 +1,1425 @@
+<!DOCTYPE html>
+<html lang="no">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Hjernesprut</title>
+<meta name="theme-color" content="#6a1fd0">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<style>
+/* ---------- Farger og grunnoppsett ---------- */
+:root{
+  --bg:#f4f1fa; --flate:#ffffff; --flate2:#f6f3fc; --tekst:#1c1530; --tekst2:#665e7c; --linje:#e1dbee;
+  --lilla:#6a1fd0; --rosa:#e0157f; --rod:#e5344c; --gul:#f2a516; --gronn:#18a46b;
+  --skygge:0 10px 30px rgba(50,20,100,.12);
+}
+@media (prefers-color-scheme:dark){
+  :root{ --bg:#0f0b1a; --flate:#1a1429; --flate2:#221a36; --tekst:#eeeaf7; --tekst2:#a69dbf; --linje:#2f2647;
+         --lilla:#9b5cff; --skygge:0 10px 30px rgba(0,0,0,.45); }
+}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--tekst);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  display:flex;flex-direction:column;-webkit-tap-highlight-color:transparent;overflow:hidden}
+button{font:inherit;color:inherit;cursor:pointer}
+.skjult{display:none!important}
+
+/* ---------- Topplinje ---------- */
+header{background:linear-gradient(120deg,#5b16c4,#a3159e 60%,#e0157f);color:#fff;padding:8px 12px;padding-top:max(8px,env(safe-area-inset-top));
+  display:flex;align-items:center;gap:8px;box-shadow:0 4px 18px rgba(80,10,120,.3);position:relative;z-index:5}
+header .logo{width:34px;height:34px;border-radius:9px;background:url(icon-192.png) center/cover;flex:none;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+header h1{font-size:1.15rem;margin:0;font-weight:800;letter-spacing:.2px}
+#plannavn{font:inherit;font-weight:600;color:#fff;background:rgba(255,255,255,.14);border:0;border-radius:10px;padding:6px 10px;min-width:0;flex:1;max-width:340px}
+#plannavn::placeholder{color:rgba(255,255,255,.7)}
+#plannavn:focus{outline:2px solid rgba(255,255,255,.6)}
+header .rom{flex:1}
+.ikonknapp{background:rgba(255,255,255,.14);border:0;border-radius:12px;width:42px;height:42px;display:grid;place-items:center;color:#fff;flex:none}
+.ikonknapp:active{background:rgba(255,255,255,.3)}
+.ikonknapp svg{width:22px;height:22px}
+
+/* ---------- Faner ---------- */
+.faner{display:flex;gap:4px;padding:8px 10px 0;background:var(--bg);justify-content:center}
+.faner button{border:0;background:none;padding:9px 16px;border-radius:12px 12px 0 0;font-weight:700;color:var(--tekst2);font-size:.95rem}
+.faner button.valgt{background:var(--flate);color:var(--lilla);box-shadow:0 -2px 0 var(--lilla) inset}
+.ramme{flex:1;display:flex;min-height:0}
+.vis{flex:1;min-width:0;min-height:0;display:flex;flex-direction:column;background:var(--flate)}
+/* Bred skjerm (PC, Fold åpen): innspill alltid til høyre */
+@media(min-width:1000px){
+  #vInnspill{flex:0 0 400px;border-left:1px solid var(--linje);display:flex!important}
+  .faner .bareSmal{display:none}
+}
+
+/* ---------- Kartet ---------- */
+#kartramme{flex:1;position:relative;min-height:0;overflow:hidden;touch-action:none;background:
+  radial-gradient(circle at 50% 50%,color-mix(in srgb,var(--lilla) 7%,transparent),transparent 70%),var(--flate)}
+#kart{width:100%;height:100%;display:block;cursor:grab;user-select:none;-webkit-user-select:none}
+#kart.drar{cursor:grabbing}
+#kart .node{cursor:pointer}
+#kart .node:hover .pille{filter:brightness(1.06)}
+#kart .valgt .pille{stroke:var(--tekst);stroke-width:2.5}
+.kartverktoy{position:absolute;right:10px;bottom:max(12px,env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:8px}
+.kartverktoy button,.kartmeny button{width:46px;height:46px;border-radius:14px;border:1px solid var(--linje);background:var(--flate);box-shadow:var(--skygge);display:grid;place-items:center;font-size:1.25rem;font-weight:700}
+.kartverktoy button:disabled{opacity:.35}
+.kartmeny{position:absolute;left:10px;bottom:max(12px,env(safe-area-inset-bottom));display:flex;gap:8px;flex-wrap:wrap}
+.kartmeny button{width:auto;padding:0 14px;font-size:.92rem;gap:6px;display:flex;align-items:center}
+.fremdrift{position:absolute;left:10px;top:10px;background:var(--flate);border:1px solid var(--linje);border-radius:14px;padding:8px 12px;box-shadow:var(--skygge);font-size:.85rem;min-width:170px}
+.fremdrift .bar{height:8px;border-radius:99px;background:var(--linje);overflow:hidden;margin-top:5px}
+.fremdrift .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--gronn),#5fd39a);border-radius:99px;transition:width .4s}
+.hint{position:absolute;left:50%;top:12px;transform:translateX(-50%);background:var(--flate);border:1px solid var(--linje);border-radius:999px;padding:6px 14px;font-size:.85rem;color:var(--tekst2);box-shadow:var(--skygge);white-space:nowrap;pointer-events:none}
+@media(max-width:600px){.hint{top:auto;bottom:70px}}
+
+/* ---------- Oversikt ---------- */
+#vOversikt{overflow:auto}
+.ovtopp{padding:14px 16px 6px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.ovtopp select,.ovtopp label{font:inherit;font-size:.92rem}
+.ovtopp select{padding:8px 10px;border-radius:10px;border:1px solid var(--linje);background:var(--flate2);color:var(--tekst)}
+.ovtopp label{display:flex;gap:6px;align-items:center;color:var(--tekst2)}
+.personer{display:flex;flex-wrap:wrap;gap:6px;padding:4px 16px 10px}
+.person{border:1px solid var(--linje);background:var(--flate2);border-radius:999px;padding:4px 12px;font-size:.85rem}
+.person.valgt{background:var(--lilla);color:#fff;border-color:var(--lilla)}
+.gruppe{margin:6px 12px 16px;border:1px solid var(--linje);border-radius:16px;overflow:hidden;background:var(--flate)}
+.gruppe h3{margin:0;padding:10px 14px;font-size:1rem;display:flex;align-items:center;gap:10px;border-left:6px solid var(--c);background:color-mix(in srgb,var(--c) 10%,var(--flate))}
+.gruppe h3 .tall{margin-left:auto;font-size:.8rem;color:var(--tekst2);font-weight:600}
+.gruppe h3 .mini{width:70px;height:6px;border-radius:99px;background:var(--linje);overflow:hidden}
+.gruppe h3 .mini i{display:block;height:100%;background:var(--c)}
+.oppg{display:grid;grid-template-columns:28px minmax(0,1fr) auto;gap:4px 10px;align-items:center;padding:8px 14px;border-top:1px solid var(--linje)}
+.oppg input{width:22px;height:22px;accent-color:var(--gronn)}
+.oppg .navn{font-weight:600;cursor:pointer}
+.oppg .sti{font-size:.78rem;color:var(--tekst2)}
+.oppg .merker{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.merke{font-size:.78rem;padding:2px 9px;border-radius:999px;background:var(--flate2);border:1px solid var(--linje);white-space:nowrap}
+.merke.sen{background:#fde2e5;color:#a1102a;border-color:#f6b8c1}
+.merke.snart{background:#fff1cc;color:#7a5300;border-color:#f0d58f}
+.oppg.ferdig .navn{text-decoration:line-through;color:var(--tekst2)}
+.tom{color:var(--tekst2);padding:30px 20px;text-align:center}
+
+/* ---------- Innspill (tale) ---------- */
+#vInnspill{padding:12px;gap:10px}
+#vInnspill h2{margin:0;font-size:1.05rem}
+#vInnspill h2 small{font-weight:400;color:var(--tekst2);font-size:.8rem;margin-left:6px}
+.ark{flex:1;min-height:120px;background:var(--flate2);border-radius:16px;display:flex;flex-direction:column;overflow:hidden;border:1px solid var(--linje)}
+#innboks{flex:1;width:100%;border:0;resize:none;background:transparent;color:var(--tekst);font:inherit;font-size:1.02rem;line-height:1.55;padding:14px 16px;outline:none}
+#innboks::placeholder{color:var(--tekst2)}
+#horer{min-height:2em;padding:5px 16px 8px;color:var(--tekst2);font-style:italic;border-top:1px dashed var(--linje);font-size:.9rem;display:flex;gap:8px;align-items:flex-start}
+#horer .etikett{font-style:normal;font-size:.7rem;background:var(--flate);border:1px solid var(--linje);padding:1px 8px;border-radius:999px;margin-top:2px;white-space:nowrap}
+.kontroll{display:flex;align-items:center;justify-content:center;gap:14px}
+.mikwrap{position:relative;width:88px;height:88px;flex:none}
+.mikwrap svg.ring{position:absolute;inset:0;transform:rotate(-90deg)}
+.ring circle{fill:none;stroke-width:5}
+.ring .spor{stroke:var(--linje)}
+.ring .fyll{stroke:var(--gul);stroke-linecap:round;transition:stroke-dashoffset .4s linear}
+#mik{position:absolute;inset:8px;border-radius:50%;border:0;background:linear-gradient(145deg,#8a3dff,#5b16c4);color:#fff;display:grid;place-items:center;box-shadow:0 10px 25px rgba(106,31,208,.45)}
+#mik svg{width:34px;height:34px}
+#mik.dikterer{background:linear-gradient(145deg,#ff5d72,#c31a36);box-shadow:0 10px 25px rgba(229,52,76,.5);animation:puls 1.6s infinite}
+#mik.pause{background:linear-gradient(145deg,#ffc04a,#d9870b)}
+@keyframes puls{0%{box-shadow:0 0 0 0 rgba(255,93,114,.55)}70%{box-shadow:0 0 0 16px rgba(255,93,114,0)}100%{box-shadow:0 0 0 0 rgba(255,93,114,0)}}
+.miketikett{text-align:center;font-size:.8rem;color:var(--tekst2)}
+#stille{text-align:center;font-size:.76rem;color:var(--tekst2);min-height:1.1em}
+.sideknapp{display:flex;flex-direction:column;align-items:center;gap:3px;border:0;background:none;color:var(--tekst2);font-size:.78rem;min-width:60px}
+.sideknapp .sirkel{width:46px;height:46px;border-radius:50%;background:var(--flate);border:1px solid var(--linje);display:grid;place-items:center;box-shadow:var(--skygge);color:var(--tekst);font-size:1.2rem}
+.sideknapp:disabled{opacity:.35}
+.claudeknapper{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.stor{border:0;border-radius:14px;padding:12px 12px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:8px;font-size:.95rem;text-align:center;line-height:1.2}
+.stor.a{background:linear-gradient(135deg,#d97757,#c15f3c);color:#fff;box-shadow:0 6px 16px rgba(193,95,60,.35)}
+.stor.b{background:var(--lilla);color:#fff;box-shadow:0 6px 16px rgba(106,31,208,.3)}
+.stor small{display:block;font-weight:400;font-size:.75rem;opacity:.85}
+
+/* ---------- Skuff med planer ---------- */
+aside{position:fixed;top:0;bottom:0;left:0;z-index:15;width:300px;max-width:86vw;background:var(--flate);transform:translateX(-105%);transition:transform .25s;box-shadow:var(--skygge);display:flex;flex-direction:column;padding-top:env(safe-area-inset-top)}
+aside.apen{transform:none}
+aside .topp{display:flex;align-items:center;justify-content:space-between;padding:14px}
+aside h2{margin:0;font-size:1.05rem}
+#planliste{overflow:auto;padding:0 10px 10px;flex:1}
+.plan{width:100%;text-align:left;border:1px solid transparent;background:none;border-radius:12px;padding:10px 12px;margin-bottom:4px;display:block}
+.plan:hover{background:var(--flate2)}
+.plan.aktiv{background:var(--flate2);border-color:var(--lilla)}
+.plan b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.plan small{color:var(--tekst2);font-size:.78rem}
+aside .bunn{padding:10px 14px max(14px,env(safe-area-inset-bottom));border-top:1px solid var(--linje);display:grid;gap:8px}
+.skjerm{position:fixed;inset:0;background:rgba(10,5,25,.4);z-index:14}
+.nyknapp{border:0;background:var(--lilla);color:#fff;border-radius:10px;padding:6px 12px;font-size:.9rem;font-weight:600}
+
+/* ---------- Paneler ---------- */
+.bakgrunn{position:fixed;inset:0;background:rgba(10,5,25,.5);z-index:20;display:flex;align-items:flex-end;justify-content:center;animation:inn .2s}
+@media(min-width:700px){.bakgrunn{align-items:center}}
+@keyframes inn{from{opacity:0}}
+.panel{background:var(--flate);width:100%;max-width:560px;max-height:90vh;overflow:auto;border-radius:22px 22px 0 0;padding:18px 18px max(18px,env(safe-area-inset-bottom));box-shadow:var(--skygge)}
+@media(min-width:700px){.panel{border-radius:22px}}
+.panel h2{margin:0 0 4px;font-size:1.2rem}
+.panel .lukk{float:right;border:0;background:var(--flate2);border-radius:10px;padding:6px 12px}
+.panel p.inn{color:var(--tekst2);margin:4px 0 12px;font-size:.92rem}
+.felt{margin:12px 0}
+.felt label{display:block;font-weight:600;margin-bottom:4px;font-size:.92rem}
+.felt small{display:block;color:var(--tekst2);font-size:.8rem;margin-top:3px}
+.felt input[type=text],.felt select,.felt textarea{width:100%;font:inherit;padding:10px 12px;border-radius:12px;border:1px solid var(--linje);background:var(--flate2);color:var(--tekst)}
+.felt textarea{min-height:180px;font-family:ui-monospace,Consolas,monospace;font-size:.88rem;line-height:1.45}
+.to{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.bryter{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.bryter input{width:22px;height:22px;accent-color:var(--lilla);flex:none}
+.knapp{border:1px solid var(--linje);border-radius:12px;padding:11px 14px;font-weight:600;background:var(--flate2);width:100%;text-align:left;display:flex;align-items:center;gap:12px;margin-bottom:8px}
+.knapp.hoved{background:var(--lilla);color:#fff;border-color:var(--lilla)}
+.knapp.rod{color:var(--rod)}
+.knapp small{display:block;font-weight:400;opacity:.75;font-size:.8rem}
+.knapprad{display:flex;flex-wrap:wrap;gap:8px}
+.knapprad .knapp{width:auto;flex:1 1 140px;justify-content:center;text-align:center}
+.steg{counter-reset:s;list-style:none;padding:0;margin:8px 0 12px}
+.steg li{counter-increment:s;position:relative;padding:4px 0 8px 36px;font-size:.93rem}
+.steg li::before{content:counter(s);position:absolute;left:0;top:2px;width:26px;height:26px;border-radius:50%;background:var(--lilla);color:#fff;display:grid;place-items:center;font-weight:700;font-size:.85rem}
+table.kom{width:100%;border-collapse:collapse;font-size:.92rem}
+table.kom td{padding:7px 6px;border-bottom:1px solid var(--linje);vertical-align:top}
+table.kom td:first-child{font-weight:600;white-space:nowrap}
+.nok{color:var(--lilla)}
+code{background:var(--flate2);border:1px solid var(--linje);border-radius:6px;padding:0 5px;font-size:.88em}
+
+/* ---------- Melding ---------- */
+#toast{position:fixed;left:50%;top:70px;transform:translateX(-50%) translateY(-20px);background:#1c1530;color:#fff;padding:9px 16px;border-radius:999px;
+  font-size:.9rem;box-shadow:0 8px 24px rgba(0,0,0,.3);opacity:0;transition:.25s;z-index:30;pointer-events:none;max-width:92vw;text-align:center}
+#toast.vis{opacity:1;transform:translateX(-50%) translateY(0)}
+.stripe{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:25;display:flex;align-items:center;gap:8px;background:#1c1530;color:#fff;border-radius:14px;padding:8px 8px 8px 14px;font-size:.9rem;box-shadow:var(--skygge);max-width:94vw;animation:inn .2s}
+.stripe button{border:0;border-radius:10px;padding:7px 12px;background:var(--lilla);color:#fff;font-weight:600;white-space:nowrap}
+.banner{background:#fff3d6;color:#6b4a00;padding:8px 14px;font-size:.88rem;border-bottom:1px solid #f0d58f}
+@media(max-width:560px){header h1{display:none}}
+</style>
+</head>
+<body>
+
+<header>
+  <button class="ikonknapp" id="skuffknapp" title="Mine planer" aria-label="Mine planer">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+  </button>
+  <div class="logo"></div>
+  <h1>Hjernesprut</h1>
+  <input id="plannavn" aria-label="Navn på planen" placeholder="Navn på planen">
+  <div class="rom"></div>
+  <button class="ikonknapp" id="lagreknapp" title="Lagre eller åpne fil" aria-label="Lagre eller åpne fil">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg>
+  </button>
+  <button class="ikonknapp" id="innstknapp" title="Hjelp og innstillinger" aria-label="Hjelp og innstillinger">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/></svg>
+  </button>
+</header>
+<div class="banner skjult" id="banner"></div>
+
+<div class="faner" role="tablist">
+  <button data-fane="kart" class="valgt">🧠 Kart</button>
+  <button data-fane="oversikt">📋 Oversikt</button>
+  <button data-fane="innspill" class="bareSmal">🎤 Innspill</button>
+</div>
+
+<div class="ramme">
+  <!-- Hjernekartet -->
+  <section class="vis" id="vKart">
+    <div id="kartramme">
+      <svg id="kart" xmlns="http://www.w3.org/2000/svg"><g id="verden"></g></svg>
+      <div class="fremdrift" id="fremdrift"></div>
+      <div class="hint" id="hint">Trykk på et punkt for å endre det</div>
+      <div class="kartmeny">
+        <button id="nyGrein" title="Ny grein fra midten">＋ Grein</button>
+        <button id="angre" title="Angre siste endring" disabled>↶ Angre</button>
+        <button id="bilde" title="Lagre kartet som bilde">🖼 Bilde</button>
+      </div>
+      <div class="kartverktoy">
+        <button id="zinn" title="Zoom inn" aria-label="Zoom inn">＋</button>
+        <button id="zut" title="Zoom ut" aria-label="Zoom ut">－</button>
+        <button id="tilpass" title="Vis hele kartet" aria-label="Vis hele kartet">⤢</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Prosjektoversikten -->
+  <section class="vis skjult" id="vOversikt">
+    <div class="ovtopp">
+      <select id="sorter" aria-label="Rekkefølge">
+        <option value="kart">Som i kartet</option>
+        <option value="dato">Etter dato</option>
+        <option value="person">Etter ansvarlig</option>
+      </select>
+      <label><input type="checkbox" id="visFerdige" checked> Vis ferdige</label>
+      <label><input type="checkbox" id="bareDato"> Bare med dato</label>
+    </div>
+    <div class="personer" id="personer"></div>
+    <div id="ovliste"></div>
+  </section>
+
+  <!-- Innspill med tale -->
+  <section class="vis skjult" id="vInnspill">
+    <h2>🎤 Innspill <small>Si alt som det faller deg inn. Rotete er helt greit.</small></h2>
+    <div class="ark">
+      <textarea id="innboks" placeholder="Trykk på mikrofonen og snakk, eller skriv. For eksempel: «Vi må huske ribbe og surkål, Kari ordner pinnekjøtt til første juledag. Juletreet hentes 20.12. Gaver til barnebarna, Ola kjøper til Emma.»&#10;&#10;Når du er ferdig, trykk «Kopier til Claude»."></textarea>
+      <div id="horer"><span class="etikett">Hører</span><span id="horertekst">…</span></div>
+    </div>
+    <div id="stille"></div>
+    <div class="kontroll">
+      <button class="sideknapp" id="tomInnboks" disabled><span class="sirkel">🗑</span>Tøm</button>
+      <div>
+        <div class="mikwrap">
+          <svg class="ring" viewBox="0 0 100 100"><circle class="spor" cx="50" cy="50" r="48"/><circle class="fyll" id="ringfyll" cx="50" cy="50" r="48" stroke-dasharray="301.6" stroke-dashoffset="301.6"/></svg>
+          <button id="mik" aria-label="Start eller pause"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10a7 7 0 0 0 14 0M12 17v5M8 22h8"/></svg></button>
+        </div>
+        <div class="miketikett" id="miketikett">Start</div>
+      </div>
+      <button class="sideknapp" id="stoppknapp" disabled><span class="sirkel">⏹</span>Stopp</button>
+    </div>
+    <div class="claudeknapper">
+      <button class="stor a" id="tilClaude">✳ Kopier til Claude<small>Innspill + planen + instruks</small></button>
+      <button class="stor b" id="fraClaude">⤵ Lim inn fra Claude<small>Tegner kartet på nytt</small></button>
+    </div>
+  </section>
+</div>
+
+<aside id="skuff">
+  <div class="topp"><h2>Mine planer</h2><button class="nyknapp" id="nyPlan">+ Ny plan</button></div>
+  <div id="planliste"></div>
+  <div class="bunn">
+    <button class="knapp" id="skuffApne">📂 Åpne fil fra Google Disk eller PC</button>
+  </div>
+</aside>
+<div class="skjerm skjult" id="skjerm"></div>
+
+<div class="bakgrunn skjult" id="panelbg"><div class="panel" id="panel"></div></div>
+<div class="stripe skjult" id="stripe"><span id="stripetekst"></span><button id="stripeknapp"></button></div>
+<div id="toast"></div>
+<input type="file" id="filvelger" accept=".txt,text/plain" class="skjult">
+
+<script>
+"use strict";
+/* =====================================================================
+   HJERNESPRUT
+   Planlegg noe fra scratch som et rundt hjernekart. Du dikterer rotete
+   innspill (talekoden er kopiert fra Diktafon), kopierer dem til Claude
+   sammen med planen, og limer svaret tilbake. Claude svarer med planen
+   som en innrykket liste:
+       Julen
+         Julaftenmat
+           Kjøpe ribbe @Kari 22.12
+           Surkål ✓
+   @navn = ansvarlig, dd.mm = dato, ✓ = ferdig.
+   Planene lagres i nettleseren, og kan lagres som tekstfil til Google
+   Disk og åpnes igjen på PC.
+   ===================================================================== */
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+const erAndroid = /Android/i.test(navigator.userAgent);
+
+/* ---------- Innstillinger ---------- */
+const STD = { nokkel:"Direktiv", tegnord:"Sett", nylinje:3, pause:120, vaken:true, forslag:true };
+let inn = Object.assign({}, STD, JSON.parse(localStorage.getItem("hjernesprut-inn") || "{}"));
+const lagreInn = () => localStorage.setItem("hjernesprut-inn", JSON.stringify(inn));
+
+/* =====================================================================
+   PLANER
+   En plan: { id, rot, innboks, endret }
+   Et punkt (node): { id, t:tekst, a:ansvarlig, d:dato, f:ferdig, b:brettet sammen, barn:[] }
+   ===================================================================== */
+let teller = 0;
+const nyId = () => "n" + Date.now().toString(36) + (teller++).toString(36);
+const nyNode = (t, barn = []) => ({ id:nyId(), t, a:"", d:"", f:false, b:false, barn });
+
+let planer = JSON.parse(localStorage.getItem("hjernesprut-planer") || "[]");
+let aktivId = localStorage.getItem("hjernesprut-aktiv");
+let lagreTimer = null;
+function lagre(straks){
+  clearTimeout(lagreTimer);
+  const gjor = () => {
+    try { localStorage.setItem("hjernesprut-planer", JSON.stringify(planer)); localStorage.setItem("hjernesprut-aktiv", aktivId || ""); }
+    catch(e){ toast("Klarte ikke å lagre – lagringen i nettleseren er full"); }
+  };
+  straks ? gjor() : (lagreTimer = setTimeout(gjor, 400));
+}
+const plan = () => planer.find(p => p.id === aktivId);
+
+function eksempelplan(){
+  const tekst = `Julen
+  Julaftenmat
+    Ribbe @Kari 23.12
+    Surkål og rødkål
+    Medisterkaker
+    Riskrem til dessert
+  Første juledag
+    Pinnekjøtt @Rune 24.12
+    Kålrabistappe
+  Gaver
+    Liste over hvem som skal ha
+    Pakke inn @Ola 22.12
+    Sende pakker i posten 15.12 ✓
+  Juletre og pynt
+    Hente juletre 20.12
+    Lys i vinduene ✓
+    Pynte treet lille julaften
+  Stelle huset
+    Vaske kjøkken
+    Bytte gardiner
+  Gjester
+    Invitere familien ✓
+    Ordne soveplass`;
+  return lesTekst(tekst).rot;
+}
+function nyPlan(navn, rot){
+  const p = { id:"p" + Date.now(), rot: rot || nyNode(navn || "Ny plan"), innboks:"", endret:Date.now() };
+  planer.unshift(p); aktivId = p.id; angreStabel = [];
+  lagre(true); visPlan(true); tegnPlanliste();
+  return p;
+}
+function endret(){ const p = plan(); if (p){ p.endret = Date.now(); lagre(); } }
+
+/* ---------- Angre ---------- */
+let angreStabel = [];
+function husk(){
+  const p = plan(); if (!p) return;
+  angreStabel.push(JSON.stringify({ rot:p.rot, innboks:p.innboks }));
+  if (angreStabel.length > 40) angreStabel.shift();
+  $("angre").disabled = false;
+}
+function angre(){
+  const p = plan();
+  if (!p || !angreStabel.length) return toast("Ingenting å angre");
+  const s = JSON.parse(angreStabel.pop());
+  p.rot = s.rot; p.innboks = s.innboks; endret();
+  $("innboks").value = p.innboks; oppdaterInnboksKnapper();
+  tegnAlt(); toast("Angret");
+  $("angre").disabled = !angreStabel.length;
+}
+$("angre").addEventListener("click", angre);
+
+/* ---------- Hjelpere for treet ---------- */
+function gaa(n, fn, foreldre = []){ fn(n, foreldre); for (const b of n.barn) gaa(b, fn, [...foreldre, n]); }
+function finn(id){ let funnet = null; const p = plan(); if (p) gaa(p.rot, (n, f) => { if (n.id === id) funnet = { n, forelder: f[f.length - 1], sti: f }; }); return funnet; }
+function navnene(){
+  const s = new Map();
+  for (const p of planer) gaa(p.rot, n => { if (n.a){ const k = n.a.toLocaleLowerCase("nb-NO"); if (!s.has(k)) s.set(k, n.a); } });
+  return [...s.values()].sort((a, b) => a.localeCompare(b, "nb"));
+}
+
+/* =====================================================================
+   TEKSTFORMAT (det Claude leser og skriver, og det som lagres i fil)
+   ===================================================================== */
+const DATO = /(?:^|\s)(\d{1,2}\.\d{1,2}(?:\.(?:\d{4}|\d{2}))?\.?(?:\s+(?:kl\.?\s*)?\d{1,2}[:.]\d{2})?)(?=\s|$)/;
+function lesLinje(l){
+  let t = l.trim()
+    .replace(/^(?:[-*•–+]\s+|\d+[.)]\s+)/, "")      // punkttegn og nummer
+    .replace(/^\[( |x|X)\]\s*/, m => (/[xX]/.test(m) ? "✓ " : ""))
+    .replace(/\*\*/g, "");
+  let f = false;
+  if (/(^|\s)(✓|✔|☑|\[x\])\s*$/i.test(t) || /^(✓|✔|☑)\s+/.test(t)){ f = true; t = t.replace(/(✓|✔|☑|\[x\])/gi, "").trim(); }
+  t = t.replace(/^☐\s*/, "");
+  const a = [];
+  t = t.replace(/(?:^|\s)@([\p{L}\p{N}_\-]+)/gu, (m, n) => { a.push(n); return " "; });
+  let d = "";
+  const m = t.match(DATO);
+  if (m){ d = m[1].replace(/\.$/, "").replace(/\s+kl\.?\s*/, " "); t = t.replace(m[1], " "); }
+  t = t.replace(/\s{2,}/g, " ").replace(/\s+([,.])/g, "$1").replace(/[\s,–-]+$/, "").replace(/\s+og$/, "").trim();
+  return { t, a: a.join(" og "), d, f };
+}
+function innrykk(l){ let n = 0; for (const c of l){ if (c === " ") n++; else if (c === "\t") n += 4; else break; } return n; }
+
+// Gjør tekst om til et tre. Tåler kodeblokk, punktlister, overskrifter og ulike innrykk.
+const INNSPILL_MERKE = /^=+\s*Innspill/i;
+function lesTekst(tekst){
+  tekst = tekst.replace(/\r/g, "");
+  const blokk = tekst.match(/```[^\n]*\n([\s\S]*?)```/);
+  if (blokk) tekst = blokk[1];
+  let innboks = "";
+  const del = tekst.split("\n");
+  const mi = del.findIndex(l => INNSPILL_MERKE.test(l.trim()));
+  let linjer = del;
+  if (mi >= 0){ innboks = del.slice(mi + 1).join("\n").trim(); linjer = del.slice(0, mi); }
+  linjer = linjer.filter(l => l.trim() && !/^```/.test(l.trim()));
+  if (!linjer.length) return null;
+  // Markdown-overskrifter (#, ##) blir nivåer
+  const rader = linjer.map(l => {
+    const h = l.match(/^\s*(#{1,6})\s+(.*)$/);
+    return h ? { inn: (h[1].length - 1) * 1000, tekst: h[2] } : { inn: innrykk(l), tekst: l };
+  });
+  // Hvis overskrifter er brukt, legg vanlige linjer under siste overskrift
+  if (linjer.some(l => /^\s*#{1,6}\s/.test(l))){
+    let sist = 0;
+    rader.forEach((r, i) => { if (/^\s*#{1,6}\s/.test(linjer[i])) sist = r.inn; else r.inn = sist + 500 + r.inn; });
+  }
+  const rot = Object.assign(nyNode(""), lesLinje(rader[0].tekst));
+  const stabel = [{ inn: rader[0].inn, node: rot }];
+  for (let i = 1; i < rader.length; i++){
+    const r = rader[i];
+    const node = Object.assign(nyNode(""), lesLinje(r.tekst));
+    if (!node.t) continue;
+    while (stabel.length > 1 && stabel[stabel.length - 1].inn >= r.inn) stabel.pop();
+    // Linjer uten innrykk etter første linje blir hovedgreiner
+    const forelder = r.inn <= rader[0].inn ? rot : stabel[stabel.length - 1].node;
+    forelder.barn.push(node);
+    stabel.push({ inn: r.inn <= rader[0].inn ? rader[0].inn + 1 : r.inn, node });
+  }
+  if (!rot.t) rot.t = "Plan";
+  return { rot, innboks };
+}
+function linje(n){
+  return [n.t, n.a ? n.a.split(/\s+og\s+/).map(x => "@" + x.replace(/\s+/g, "")).join(" ") : "", n.d, n.f ? "✓" : ""].filter(Boolean).join(" ");
+}
+function skrivTekst(rot){
+  const ut = [];
+  const rek = (n, niva) => { ut.push("  ".repeat(niva) + linje(n)); for (const b of n.barn) rek(b, niva + 1); };
+  rek(rot, 0);
+  return ut.join("\n");
+}
+// Behold «brettet sammen» og id-er for punkter som fortsatt finnes etter at Claude har svart
+function overforTilstand(gammel, ny){
+  const kart = new Map();
+  gaa(gammel, (n, f) => kart.set([...f.map(x => x.t), n.t].join("›").toLocaleLowerCase("nb-NO"), n));
+  gaa(ny, (n, f) => { const g = kart.get([...f.map(x => x.t), n.t].join("›").toLocaleLowerCase("nb-NO")); if (g){ n.b = g.b && n.barn.length > 0; } });
+}
+
+/* =====================================================================
+   HJERNEKARTET (rundt, med fargede greiner)
+   ===================================================================== */
+const FARGER = ["#e5484d","#f76b15","#e2a20c","#30a46c","#12a594","#0090ff","#3e63dd","#8e4ec6","#d6409f","#a18072"];
+const morkt = () => matchMedia("(prefers-color-scheme: dark)").matches;
+const svgNS = "http://www.w3.org/2000/svg";
+let valgtId = null;
+let vis = { x:0, y:0, s:1 };      // forskyvning og zoom
+let sisteUtstrekning = null;
+let harTilpasset = false;
+
+const korte = (s, maks) => s.length > maks ? s.slice(0, maks - 1).trimEnd() + "…" : s;
+const tekstBredde = (s, px, fet) => { const c = tekstBredde.c || (tekstBredde.c = document.createElement("canvas").getContext("2d")); c.font = (fet ? "700 " : "500 ") + px + "px system-ui,Segoe UI,Roboto,sans-serif"; return c.measureText(s).width; };
+
+function beregnOppsett(rot){
+  // 1) Mål hvert punkt
+  const alle = [];
+  const mal = (n, dybde, farge) => {
+    n._dybde = dybde; n._farge = farge;
+    const px = dybde === 1 ? 16 : dybde === 2 ? 14 : 13;
+    n._px = px;
+    n._vis = korte(n.t, dybde === 1 ? 26 : 34);
+    const meta = [n.a ? "👤 " + n.a : "", n.d ? "📅 " + n.d : "", n.b && n.barn.length ? "＋" + tellAlle(n) : ""].filter(Boolean).join("   ");
+    n._meta = meta;
+    n._w = Math.max(tekstBredde((n.f ? "✓ " : "") + n._vis, px, dybde === 1), meta ? tekstBredde(meta, 11) : 0) + 26;
+    n._h = meta ? px + 28 : px + 16;
+    alle.push(n);
+    if (!n.b) n.barn.forEach((b, i) => mal(b, dybde + 1, dybde === 0 ? FARGER[i % FARGER.length] : farge));
+  };
+  mal(rot, 0, null);
+  rot._r = Math.max(56, Math.min(110, tekstBredde(rot._vis, 20, true) / 2 + 22));
+  rot._x = 0; rot._y = 0;
+  // 2) Høyden hver grein trenger (underpunktene stables oppå hverandre)
+  const LUKE = 10, GRENLUKE = 26;
+  const hoyde = n => {
+    const barn = (!n.b && n.barn.length) ? n.barn.reduce((s, b) => s + hoyde(b), 0) + LUKE * (n.barn.length - 1) : 0;
+    return n._blokk = Math.max(n._h, barn);
+  };
+  rot.barn.forEach(hoyde);
+  // 3) Del hovedgreinene på høyre og venstre side, omtrent like mye på hver
+  const greiner = rot._vis !== undefined && !rot.b ? rot.barn : [];
+  const totalt = greiner.reduce((s, g) => s + g._blokk, 0);
+  let sum = 0; const hoyre = [], venstre = [];
+  for (const g of greiner){ (sum + g._blokk / 2 <= totalt / 2 || !hoyre.length ? hoyre : venstre).push(g); sum += g._blokk; }
+  venstre.reverse();   // med klokka: høyre side ovenfra og ned, venstre side nedenfra og opp
+  // 4) Plasser en grein og alle underpunktene, vokser utover mot side (+1 høyre, -1 venstre)
+  const plasser = (n, x, ymidt, side) => {
+    n._side = side; n._x = x; n._y = ymidt;
+    n._bx = side > 0 ? x : x - n._w; n._by = ymidt - n._h / 2;
+    n._inn = [x, ymidt]; n._ut = [x + side * n._w, ymidt];
+    if (n.b || !n.barn.length) return;
+    const barnH = n.barn.reduce((s, b) => s + b._blokk, 0) + LUKE * (n.barn.length - 1);
+    let y = ymidt - barnH / 2;
+    const bx = n._ut[0] + side * (n._dybde === 1 ? 56 : 44);
+    for (const b of n.barn){ plasser(b, bx, y + b._blokk / 2, side); y += b._blokk + LUKE; }
+  };
+  // Hovedgreinene legges på en bue rundt midten, slik at kartet blir rundt
+  const side = (liste, s) => {
+    const H = liste.reduce((t, g) => t + g._blokk, 0) + GRENLUKE * Math.max(0, liste.length - 1);
+    const Ry = Math.max(H / 2 + 30, rot._r + 60);
+    const Rx = rot._r + 90 + Math.min(160, H * 0.12);
+    let y = -H / 2;
+    for (const g of liste){
+      const ym = y + g._blokk / 2;
+      const k = Math.max(0, 1 - (ym / Ry) ** 2);
+      let x = Rx * Math.sqrt(k);
+      // ikke oppå sirkelen i midten
+      const sirkel = Math.abs(ym) < rot._r + g._h ? Math.sqrt(Math.max(0, (rot._r + 26) ** 2 - ym * ym)) + 30 : 30;
+      x = Math.max(x, sirkel);
+      plasser(g, s * x, ym, s);
+      y += g._blokk + GRENLUKE;
+    }
+  };
+  side(hoyre, 1); side(venstre, -1);
+  return alle;
+}
+function tellAlle(n){ let t = 0; gaa(n, () => t++); return t - 1; }
+
+function tegnKart(){
+  const p = plan(); const verden = $("verden");
+  if (!p){ verden.innerHTML = ""; return; }
+  const rot = p.rot;
+  const alle = beregnOppsett(rot);
+  const mork = morkt();
+  const tekstF = mork ? "#eeeaf7" : "#1c1530";
+  let lenker = "", noder = "";
+  // Lenker (myke kurver)
+  for (const n of alle){
+    if (n.b || !n.barn.length) continue;
+    for (const b of n.barn){
+      const [ex, ey] = b._inn;
+      let sx, sy, c1x, c1y;
+      if (n._dybde === 0){
+        const v = Math.atan2(ey, ex);
+        sx = Math.cos(v) * rot._r; sy = Math.sin(v) * rot._r;
+        const k = Math.hypot(ex - sx, ey - sy) * 0.5;
+        c1x = sx + Math.cos(v) * k; c1y = sy + Math.sin(v) * k;
+      } else {
+        [sx, sy] = n._ut;
+        c1x = sx + (ex - sx) * 0.5; c1y = sy;
+      }
+      const c2x = ex - (ex - sx) * 0.5, c2y = ey;
+      const bredde = Math.max(1.6, 7 - b._dybde * 1.7);
+      lenker += `<path d="M${sx.toFixed(1)},${sy.toFixed(1)} C${c1x.toFixed(1)},${c1y.toFixed(1)} ${c2x.toFixed(1)},${c2y.toFixed(1)} ${ex.toFixed(1)},${ey.toFixed(1)}" fill="none" stroke="${b._farge}" stroke-width="${bredde}" stroke-linecap="round" opacity="${b.f ? .35 : .85}"/>`;
+    }
+  }
+  // Punktene
+  for (const n of alle){
+    const valgt = n.id === valgtId ? " valgt" : "";
+    if (n._dybde === 0){
+      const ferdige = fremdrift(rot);
+      noder += `<g class="node${valgt}" data-id="${n.id}">
+        <circle class="pille" r="${rot._r}" fill="url(#rotfarge)" stroke="none"/>
+        <circle r="${rot._r + 6}" fill="none" stroke="url(#rotfarge)" stroke-width="2" opacity=".35"/>
+        <text text-anchor="middle" y="${ferdige.totalt ? -2 : 7}" font-size="20" font-weight="800" fill="#fff">${esc(n._vis)}</text>
+        ${ferdige.totalt ? `<text text-anchor="middle" y="20" font-size="12" fill="#fff" opacity=".85">${ferdige.ferdig} av ${ferdige.totalt} ferdig</text>` : ""}
+      </g>`;
+      continue;
+    }
+    const d1 = n._dybde === 1;
+    const fyll = d1 ? n._farge : (mork ? blandHex(n._farge, "#1a1429", .72) : blandHex(n._farge, "#ffffff", .84));
+    const kant = d1 ? "none" : n._farge;
+    const tf = d1 ? "#fff" : tekstF;
+    const tx = n._bx + 13;
+    const ty = n._by + (n._meta ? n._px + 7 : n._h / 2 + n._px * 0.36);
+    noder += `<g class="node${valgt}" data-id="${n.id}" opacity="${n.f ? .55 : 1}">
+      <rect class="pille" x="${n._bx.toFixed(1)}" y="${n._by.toFixed(1)}" width="${n._w.toFixed(1)}" height="${n._h}" rx="${Math.min(n._h / 2, 16)}" fill="${fyll}" stroke="${kant}" stroke-width="1.5"/>
+      <text x="${tx.toFixed(1)}" y="${ty.toFixed(1)}" font-size="${n._px}" font-weight="${d1 ? 700 : 500}" fill="${tf}"${n.f ? ' text-decoration="line-through"' : ""}>${n.f ? "✓ " : ""}${esc(n._vis)}</text>
+      ${n._meta ? `<text x="${tx.toFixed(1)}" y="${(ty + 17).toFixed(1)}" font-size="11" fill="${tf}" opacity=".8">${esc(n._meta)}</text>` : ""}
+      ${n.barn.length && n.b ? `<circle cx="${n._ut[0].toFixed(1)}" cy="${n._ut[1].toFixed(1)}" r="5" fill="${n._farge}"/>` : ""}
+    </g>`;
+  }
+  verden.innerHTML = `<defs><linearGradient id="rotfarge" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7b2ff7"/><stop offset="1" stop-color="#e0157f"/></linearGradient></defs>` + lenker + noder;
+  // Utstrekning (for «vis hele kartet» og bilde)
+  let x0 = -rot._r, y0 = -rot._r, x1 = rot._r, y1 = rot._r;
+  for (const n of alle) if (n._dybde){ x0 = Math.min(x0, n._bx); y0 = Math.min(y0, n._by); x1 = Math.max(x1, n._bx + n._w); y1 = Math.max(y1, n._by + n._h); }
+  sisteUtstrekning = { x0, y0, x1, y1 };
+  if (!harTilpasset){ if (tilpass()) harTilpasset = true; } else brukVis();
+  const f = fremdrift(rot);
+  $("fremdrift").innerHTML = f.totalt ? `<b>${f.ferdig} av ${f.totalt}</b> oppgaver ferdig<div class="bar"><i style="width:${Math.round(100 * f.ferdig / f.totalt)}%"></i></div>` : "Ingen oppgaver ennå";
+}
+function blandHex(a, b, t){
+  const p = h => [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16));
+  const [r1, g1, b1] = p(a), [r2, g2, b2] = p(b);
+  const m = (x, y) => Math.round(x + (y - x) * t).toString(16).padStart(2, "0");
+  return "#" + m(r1, r2) + m(g1, g2) + m(b1, b2);
+}
+function brukVis(){ $("verden").setAttribute("transform", `translate(${vis.x},${vis.y}) scale(${vis.s})`); }
+function tilpass(){
+  const u = sisteUtstrekning; if (!u) return;
+  const r = $("kartramme").getBoundingClientRect();
+  if (!r.width) return false;
+  const m = 30;
+  const s = Math.min((r.width - 2 * m) / (u.x1 - u.x0), (r.height - 2 * m - 40) / (u.y1 - u.y0), 1.6);
+  vis.s = Math.max(0.15, s);
+  // På smal skjerm (Folden lukket) blir hele kartet for smått å lese. Da zoomes det inn på midten, og du drar for å se resten.
+  if (r.width < 700 && vis.s < 0.6){
+    vis.s = 0.6; vis.x = r.width / 2; vis.y = r.height / 2; brukVis(); return true;
+  }
+  vis.x = r.width / 2 - (u.x0 + u.x1) / 2 * vis.s;
+  vis.y = r.height / 2 + 15 - (u.y0 + u.y1) / 2 * vis.s;
+  brukVis();
+  return true;
+}
+function zoom(faktor, cx, cy){
+  const r = $("kartramme").getBoundingClientRect();
+  if (cx === undefined){ cx = r.width / 2; cy = r.height / 2; }
+  const ny = Math.min(4, Math.max(0.12, vis.s * faktor));
+  const k = ny / vis.s;
+  vis.x = cx - (cx - vis.x) * k; vis.y = cy - (cy - vis.y) * k; vis.s = ny;
+  brukVis();
+}
+$("zinn").onclick = () => zoom(1.25);
+$("zut").onclick = () => zoom(0.8);
+$("tilpass").onclick = tilpass;
+window.addEventListener("resize", () => { if (!$("vKart").classList.contains("skjult")) tilpass(); });
+
+// Dra, klype og trykk
+{
+  const svg = $("kart");
+  const pek = new Map();
+  let start = null, flyttet = false, klypeStart = null;
+  svg.addEventListener("pointerdown", e => {
+    svg.setPointerCapture(e.pointerId);
+    pek.set(e.pointerId, { x:e.clientX, y:e.clientY });
+    if (pek.size === 1){ start = { x:e.clientX, y:e.clientY, vx:vis.x, vy:vis.y }; flyttet = false; }
+    if (pek.size === 2){
+      const [a, b] = [...pek.values()];
+      klypeStart = { d:Math.hypot(a.x - b.x, a.y - b.y), s:vis.s, mx:(a.x + b.x) / 2, my:(a.y + b.y) / 2, vx:vis.x, vy:vis.y };
+      flyttet = true;
+    }
+  });
+  svg.addEventListener("pointermove", e => {
+    if (!pek.has(e.pointerId)) return;
+    pek.set(e.pointerId, { x:e.clientX, y:e.clientY });
+    if (pek.size === 2 && klypeStart){
+      const [a, b] = [...pek.values()];
+      const r = svg.getBoundingClientRect();
+      const d = Math.hypot(a.x - b.x, a.y - b.y);
+      const ny = Math.min(4, Math.max(0.12, klypeStart.s * d / klypeStart.d));
+      const mx = (a.x + b.x) / 2 - r.left, my = (a.y + b.y) / 2 - r.top;
+      const k = ny / klypeStart.s;
+      const smx = klypeStart.mx - r.left, smy = klypeStart.my - r.top;
+      vis.s = ny; vis.x = mx - (smx - klypeStart.vx) * k; vis.y = my - (smy - klypeStart.vy) * k;
+      brukVis();
+    } else if (pek.size === 1 && start){
+      const dx = e.clientX - start.x, dy = e.clientY - start.y;
+      if (Math.hypot(dx, dy) > 6){ flyttet = true; svg.classList.add("drar"); }
+      if (flyttet){ vis.x = start.vx + dx; vis.y = start.vy + dy; brukVis(); }
+    }
+  });
+  const slipp = e => {
+    pek.delete(e.pointerId);
+    if (pek.size < 2) klypeStart = null;
+    if (pek.size === 0){
+      svg.classList.remove("drar");
+      if (!flyttet && e.type === "pointerup"){
+        const g = document.elementFromPoint(e.clientX, e.clientY);
+        const node = g && g.closest && g.closest(".node");
+        if (node) aapnePunkt(node.dataset.id);
+        else if (valgtId){ valgtId = null; tegnKart(); }
+      }
+      start = null;
+    }
+  };
+  svg.addEventListener("pointerup", slipp);
+  svg.addEventListener("pointercancel", slipp);
+  svg.addEventListener("wheel", e => {
+    e.preventDefault();
+    const r = svg.getBoundingClientRect();
+    zoom(e.deltaY < 0 ? 1.12 : 1 / 1.12, e.clientX - r.left, e.clientY - r.top);
+  }, { passive:false });
+}
+
+/* ---------- Endre et punkt ---------- */
+function aapnePunkt(id){
+  const f = finn(id); if (!f) return;
+  const n = f.n; const erRot = !f.forelder;
+  valgtId = id; tegnKart();
+  $("hint").classList.add("skjult");
+  const sti = f.sti.map(x => x.t).join(" › ");
+  // Steder punktet kan flyttes til (ikke seg selv eller sine egne underpunkter)
+  const steder = [];
+  if (!erRot) gaa(plan().rot, (x, fr) => {
+    if (x.id === n.id || fr.some(y => y.id === n.id)) return;
+    steder.push(`<option value="${x.id}" ${f.forelder.id === x.id ? "selected" : ""}>${"  ".repeat(fr.length).replace(/ /g, "&nbsp;")}${esc(korte(x.t, 40))}</option>`);
+  });
+  aapnePanel(`
+    <button class="lukk" data-lukk>Lukk</button>
+    <h2>${erRot ? "Midten av kartet" : "Punkt"}</h2>
+    ${sti ? `<p class="inn">${esc(sti)}</p>` : `<p class="inn">Dette er det planen handler om.</p>`}
+    <div class="felt"><label for="p-t">Tekst</label><input type="text" id="p-t" value="${esc(n.t)}"></div>
+    ${erRot ? "" : `
+    <div class="to">
+      <div class="felt"><label for="p-a">Ansvarlig</label><input type="text" id="p-a" value="${esc(n.a)}" list="navneliste" placeholder="Navn"><datalist id="navneliste">${navnene().map(x => `<option value="${esc(x)}">`).join("")}</datalist></div>
+      <div class="felt"><label for="p-d">Dato</label><input type="text" id="p-d" value="${esc(n.d)}" placeholder="f.eks. 22.12" inputmode="decimal"></div>
+    </div>
+    <div class="felt bryter"><label for="p-f">Ferdig</label><input type="checkbox" id="p-f" ${n.f ? "checked" : ""}></div>
+    <div class="felt"><label for="p-flytt">Ligger under</label><select id="p-flytt">${steder.join("")}</select></div>`}
+    <div class="knapprad">
+      <button class="knapp hoved" id="p-ny">＋ Nytt underpunkt</button>
+      ${n.barn.length ? `<button class="knapp" id="p-brett">${n.b ? "▸ Vis underpunkter (" + tellAlle(n) + ")" : "▾ Skjul underpunkter"}</button>` : ""}
+      ${erRot ? "" : `<button class="knapp rod" id="p-slett">🗑 Slett${n.barn.length ? " med underpunkter" : ""}</button>`}
+    </div>`);
+  let husket = false;
+  const endre = fn => { if (!husket){ husk(); husket = true; } fn(); endret(); tegnAlt(); };
+  $("p-t").addEventListener("input", e => endre(() => n.t = e.target.value));
+  if (!erRot){
+    $("p-a").addEventListener("input", e => endre(() => n.a = e.target.value.trim()));
+    $("p-d").addEventListener("input", e => endre(() => n.d = e.target.value.trim()));
+    $("p-f").addEventListener("change", e => endre(() => n.f = e.target.checked));
+    $("p-flytt").addEventListener("change", e => {
+      const ny = finn(e.target.value); if (!ny) return;
+      husk(); f.forelder.barn = f.forelder.barn.filter(x => x !== n); ny.n.barn.push(n); ny.n.b = false;
+      endret(); tegnAlt(); aapnePunkt(n.id); toast("Flyttet til «" + korte(ny.n.t, 30) + "»");
+    });
+    $("p-slett").onclick = () => {
+      husk(); f.forelder.barn = f.forelder.barn.filter(x => x !== n);
+      valgtId = null; endret(); tegnAlt(); lukkPanel();
+      visStripe("Slettet «" + korte(n.t, 30) + "»", "Angre", angre);
+    };
+  }
+  $("p-ny").onclick = () => {
+    husk(); const ny = nyNode(""); n.barn.push(ny); n.b = false;
+    endret(); tegnAlt(); aapnePunkt(ny.id); setTimeout(() => $("p-t") && $("p-t").focus(), 50);
+  };
+  if ($("p-brett")) $("p-brett").onclick = () => { husk(); n.b = !n.b; endret(); tegnAlt(); aapnePunkt(n.id); };
+}
+$("nyGrein").onclick = () => {
+  const p = plan(); if (!p) return;
+  husk(); const ny = nyNode(""); p.rot.barn.push(ny); endret(); tegnAlt(); aapnePunkt(ny.id);
+  setTimeout(() => $("p-t") && $("p-t").focus(), 50);
+};
+
+/* ---------- Kartet som bilde ---------- */
+$("bilde").onclick = async () => {
+  const u = sisteUtstrekning; if (!u) return;
+  const m = 40, w = u.x1 - u.x0 + 2 * m, h = u.y1 - u.y0 + 2 * m;
+  const bg = morkt() ? "#1a1429" : "#ffffff";
+  const kopi = `<svg xmlns="${svgNS}" width="${w}" height="${h}" viewBox="${u.x0 - m} ${u.y0 - m} ${w} ${h}" font-family="system-ui,Segoe UI,Roboto,sans-serif"><rect x="${u.x0 - m}" y="${u.y0 - m}" width="${w}" height="${h}" fill="${bg}"/>${$("verden").innerHTML.replace(/ class="node valgt"/g, ' class="node"')}</svg>`;
+  const img = new Image();
+  img.onload = () => {
+    const skala = Math.min(2, 6000 / Math.max(w, h));
+    const c = document.createElement("canvas"); c.width = w * skala; c.height = h * skala;
+    const x = c.getContext("2d"); x.scale(skala, skala); x.drawImage(img, 0, 0);
+    c.toBlob(b => delFil(new File([b], filnavn() + ".png", { type:"image/png" })), "image/png");
+  };
+  img.onerror = () => toast("Klarte ikke å lage bildet");
+  img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(kopi);
+};
+
+/* =====================================================================
+   PROSJEKTOVERSIKT
+   ===================================================================== */
+let ovPerson = "";
+function oppgaver(rot){
+  // Oppgaver = alle punkter under hovedgreinene (og hovedgreiner uten underpunkter)
+  const ut = [];
+  rot.barn.forEach((g, i) => {
+    const farge = FARGER[i % FARGER.length];
+    if (!g.barn.length) ut.push({ n:g, gren:g, farge, sti:"" });
+    gaa(g, (n, f) => { if (n !== g) ut.push({ n, gren:g, farge, sti:f.slice(1).map(x => x.t).join(" › ") }); });
+  });
+  return ut;
+}
+function fremdrift(rot){
+  const o = oppgaver(rot).filter(x => !x.n.barn.length || x.n.f);   // grupper teller ikke, bare selve oppgavene
+  return { totalt:o.length, ferdig:o.filter(x => x.n.f).length };
+}
+// Gjør «22.12» om til en dato (dette året, eller neste år hvis den er lenge siden)
+function tilDato(s){
+  const m = (s || "").match(/^(\d{1,2})\.(\d{1,2})(?:\.(\d{2,4}))?/);
+  if (!m) return null;
+  const na = new Date();
+  let aar = m[3] ? (+m[3] < 100 ? 2000 + +m[3] : +m[3]) : na.getFullYear();
+  let d = new Date(aar, +m[2] - 1, +m[1]);
+  if (!m[3] && d < new Date(na.getFullYear(), na.getMonth() - 3, 1)) d = new Date(aar + 1, +m[2] - 1, +m[1]);
+  return d;
+}
+function tegnOversikt(){
+  const p = plan(); const el = $("ovliste");
+  if (!p){ el.innerHTML = ""; return; }
+  let liste = oppgaver(p.rot);
+  // Personer
+  const pers = new Map();
+  for (const o of liste) if (o.n.a) for (const navn of o.n.a.split(/\s+og\s+/)){ const k = navn.toLocaleLowerCase("nb-NO"); const v = pers.get(k) || { navn, tall:0 }; if (!o.n.f) v.tall++; pers.set(k, v); }
+  const utenTall = liste.filter(o => !o.n.a && !o.n.f && !o.n.barn.length).length;
+  $("personer").innerHTML = [`<button class="person ${ovPerson ? "" : "valgt"}" data-p="">Alle</button>`,
+    ...[...pers.values()].sort((a, b) => a.navn.localeCompare(b.navn, "nb")).map(v => `<button class="person ${ovPerson === v.navn.toLocaleLowerCase("nb-NO") ? "valgt" : ""}" data-p="${esc(v.navn.toLocaleLowerCase("nb-NO"))}">👤 ${esc(v.navn)} · ${v.tall}</button>`),
+    `<button class="person ${ovPerson === "-" ? "valgt" : ""}" data-p="-">Uten ansvarlig · ${utenTall}</button>`].join("");
+  // Filtrer
+  if (ovPerson === "-") liste = liste.filter(o => !o.n.a && !o.n.barn.length);
+  else if (ovPerson) liste = liste.filter(o => o.n.a.toLocaleLowerCase("nb-NO").split(/\s+og\s+/).includes(ovPerson));
+  if (!$("visFerdige").checked) liste = liste.filter(o => !o.n.f);
+  if ($("bareDato").checked) liste = liste.filter(o => o.n.d);
+  const idag = new Date(); idag.setHours(0, 0, 0, 0);
+  const rad = o => {
+    const d = tilDato(o.n.d);
+    const dager = d ? Math.round((d - idag) / 864e5) : null;
+    const dk = d && !o.n.f ? (dager < 0 ? "sen" : dager <= 3 ? "snart" : "") : "";
+    const dt = d ? (dager === 0 ? "i dag" : dager === 1 ? "i morgen" : dager === -1 ? "i går" : o.n.d) : o.n.d;
+    return `<div class="oppg ${o.n.f ? "ferdig" : ""}">
+      <input type="checkbox" data-id="${o.n.id}" ${o.n.f ? "checked" : ""} aria-label="Ferdig">
+      <div><div class="navn" data-apne="${o.n.id}">${esc(o.n.t)}${o.n.barn.length ? ` <span class="sti">(${tellAlle(o.n)} under)</span>` : ""}</div>${o.sti ? `<div class="sti">${esc(o.sti)}</div>` : ""}</div>
+      <div class="merker">${o.n.a ? `<span class="merke">👤 ${esc(o.n.a)}</span>` : ""}${o.n.d ? `<span class="merke ${dk}">📅 ${esc(dt)}</span>` : ""}</div>
+    </div>`;
+  };
+  const sort = $("sorter").value;
+  if (!liste.length){ el.innerHTML = `<p class="tom">${p.rot.barn.length ? "Ingen oppgaver passer med valgene over." : "Planen er tom. Legg til greiner i kartet, eller si innspill og send dem til Claude."}</p>`; return; }
+  if (sort === "kart"){
+    const grupper = new Map();
+    for (const o of liste){ if (!grupper.has(o.gren)) grupper.set(o.gren, []); grupper.get(o.gren).push(o); }
+    el.innerHTML = [...grupper].map(([g, l]) => {
+      const alle = oppgaver(p.rot).filter(o => o.gren === g && (!o.n.barn.length || o.n.f));
+      const fe = alle.filter(o => o.n.f).length;
+      return `<div class="gruppe" style="--c:${l[0].farge}"><h3>${esc(g.t)}${g.a ? ` <span class="merke">👤 ${esc(g.a)}</span>` : ""}<span class="tall">${fe} av ${alle.length}</span><span class="mini"><i style="width:${alle.length ? Math.round(100 * fe / alle.length) : 0}%"></i></span></h3>${l.map(rad).join("")}</div>`;
+    }).join("");
+  } else if (sort === "dato"){
+    liste.sort((a, b) => (tilDato(a.n.d) || 9e15) - (tilDato(b.n.d) || 9e15));
+    el.innerHTML = `<div class="gruppe" style="--c:var(--lilla)"><h3>Etter dato</h3>${liste.map(o => rad(Object.assign({}, o, { sti:[o.gren.t, o.sti].filter(Boolean).join(" › ") }))).join("")}</div>`;
+  } else {
+    const grupper = new Map();
+    for (const o of liste){ const k = o.n.a || "Uten ansvarlig"; if (!grupper.has(k)) grupper.set(k, []); grupper.get(k).push(o); }
+    el.innerHTML = [...grupper].sort((a, b) => a[0] === "Uten ansvarlig" ? 1 : b[0] === "Uten ansvarlig" ? -1 : a[0].localeCompare(b[0], "nb"))
+      .map(([k, l]) => `<div class="gruppe" style="--c:var(--lilla)"><h3>👤 ${esc(k)}<span class="tall">${l.filter(o => !o.n.f).length} igjen</span></h3>${l.map(o => rad(Object.assign({}, o, { sti:[o.gren.t, o.sti].filter(Boolean).join(" › ") }))).join("")}</div>`).join("");
+  }
+}
+$("ovliste").addEventListener("change", e => {
+  const id = e.target.dataset.id; if (!id) return;
+  const f = finn(id); if (!f) return;
+  husk(); f.n.f = e.target.checked; endret(); tegnAlt();
+});
+$("ovliste").addEventListener("click", e => { const id = e.target.closest("[data-apne]"); if (id) aapnePunkt(id.dataset.apne); });
+$("personer").addEventListener("click", e => { const b = e.target.closest("button"); if (!b) return; ovPerson = b.dataset.p; tegnOversikt(); });
+["sorter", "visFerdige", "bareDato"].forEach(i => $(i).addEventListener("change", tegnOversikt));
+
+/* =====================================================================
+   CLAUDE: kopier ut og lim inn
+   ===================================================================== */
+function instruks(p){
+  const navn = p.rot.t || "planen";
+  const harPlan = p.rot.barn.length > 0;
+  return `Hei Claude! Jeg bruker appen Hjernesprut til å planlegge «${navn}». ${harPlan ? "Under står planen slik den er nå, som et hjernekart skrevet som en innrykket liste (to mellomrom per nivå)." : "Planen er tom ennå, så du må lage greinene selv."} Deretter kommer nye, rotete innspill som jeg har diktert.
+
+Gjør dette:
+1. Plasser hvert innspill på riktig grein. Lag nye greiner eller undergreiner når det trengs, og hold det oversiktlig (gjerne 4 til 10 hovedgreiner).
+2. Rett skrivefeil fra talegjenkjenningen, og gjør punktene korte og tydelige.
+3. Slå sammen det som er likt. Ikke fjern noe som allerede står i planen, med mindre innspillene sier det.
+4. Ansvarlig skrives med @ foran navnet, ett ord, for eksempel @Kari. Dato skrives som dd.mm, for eksempel 22.12, eventuelt med klokkeslett, for eksempel 24.12 16:00.
+5. Behold ✓ bak punkter som er ferdige, og sett ✓ hvis innspillene sier at noe er gjort.${inn.forslag ? `
+6. Hvis du ser viktige ting jeg har glemt, legg dem under en egen hovedgrein som heter «Forslag fra Claude».` : ""}
+
+Svar med HELE den oppdaterte planen i én kodeblokk, i nøyaktig samme format, med «${navn}» alene på første linje. Etter kodeblokken kan du skrive korte kommentarer eller spørsmål til meg på norsk.
+
+PLANEN NÅ:
+\`\`\`
+${skrivTekst(p.rot)}
+\`\`\`
+
+NYE INNSPILL:
+${(p.innboks || "").trim() || "(ingen nye innspill – se over planen og gjør den bedre)"}
+`;
+}
+async function kopier(tekst){
+  try { await navigator.clipboard.writeText(tekst); return true; }
+  catch(e){
+    const t = document.createElement("textarea"); t.value = tekst; document.body.append(t); t.select();
+    let ok = false; try { ok = document.execCommand("copy"); } catch(_){}
+    t.remove(); return ok;
+  }
+}
+$("tilClaude").onclick = async () => {
+  const p = plan(); if (!p) return;
+  if (modus === "dikterer") settModus("pause");
+  const ok = await kopier(instruks(p));
+  aapnePanel(`
+    <button class="lukk" data-lukk>Lukk</button>
+    <h2>${ok ? "✓ Kopiert" : "Kopier teksten"}</h2>
+    <ol class="steg">
+      <li>Åpne Claude og start en ny samtale.</li>
+      <li>Trykk lenge i skrivefeltet og velg <b>Lim inn</b>, og send.</li>
+      <li>Når Claude har svart, trykk <b>Kopier</b> under svaret.</li>
+      <li>Kom tilbake hit og trykk <b>Lim inn fra Claude</b>.</li>
+    </ol>
+    <a class="knapp hoved" href="https://claude.ai/new" target="_blank" rel="noopener">✳ Åpne Claude</a>
+    ${ok ? "" : `<div class="felt"><label>Teksten (merk alt og kopier)</label><textarea readonly id="kopitekst">${esc(instruks(p))}</textarea></div>`}
+    <p class="inn">Tips: i Claude-appen på telefonen kan du også lage et eget prosjekt for planleggingen, så ligger alle samtalene samlet.</p>`);
+  if (!ok && $("kopitekst")) $("kopitekst").select();
+};
+$("fraClaude").onclick = async () => {
+  let tekst = "";
+  try { tekst = await navigator.clipboard.readText(); } catch(e){}
+  const egen = tekst.includes("Jeg bruker appen Hjernesprut");
+  if (tekst && !egen && lesTekst(tekst) && /```|^\S.*\n\s{2,}\S/m.test(tekst)) return visForhandsvisning(tekst);
+  aapnePanel(`
+    <button class="lukk" data-lukk>Lukk</button>
+    <h2>Lim inn svaret fra Claude</h2>
+    ${egen ? `<p class="inn" style="color:var(--rod)">Det som ligger kopiert nå, er teksten du sendte til Claude, ikke svaret. Trykk «Kopier» under svaret i Claude først.</p>` : ""}
+    <p class="inn">Trykk lenge i feltet og velg <b>Lim inn</b>. Det gjør ingenting om Claude har skrevet kommentarer rundt planen.</p>
+    <div class="felt"><textarea id="svar" placeholder="Lim inn her"></textarea></div>
+    <button class="knapp hoved" id="brukSvar">Vis hvordan kartet blir</button>`);
+  $("svar").focus();
+  $("brukSvar").onclick = () => { const t = $("svar").value; if (!lesTekst(t)) return toast("Fant ingen plan i teksten"); visForhandsvisning(t); };
+};
+function visForhandsvisning(tekst){
+  const p = plan(); const ny = lesTekst(tekst);
+  if (!ny) return toast("Fant ingen plan i teksten");
+  let antNy = 0, antGml = 0; gaa(ny.rot, () => antNy++); gaa(p.rot, () => antGml++);
+  const kommentar = tekst.replace(/```[^\n]*\n[\s\S]*?```/, "").trim();
+  aapnePanel(`
+    <button class="lukk" data-lukk>Lukk</button>
+    <h2>Svar fra Claude</h2>
+    <p class="inn">Planen får <b>${antNy - 1}</b> punkter (i dag ${antGml - 1}) fordelt på <b>${ny.rot.barn.length}</b> hovedgreiner.</p>
+    ${kommentar && kommentar.length < 3000 && /```/.test(tekst) ? `<div class="felt"><label>Claude skrev også</label><div style="background:var(--flate2);border:1px solid var(--linje);border-radius:12px;padding:10px 12px;font-size:.9rem;white-space:pre-wrap">${esc(kommentar)}</div></div>` : ""}
+    <div class="felt bryter"><label for="tomEtter">Tøm innspillene etterpå<small>De er sortert inn i planen nå</small></label><input type="checkbox" id="tomEtter" ${p.innboks.trim() ? "checked" : ""}></div>
+    <button class="knapp hoved" id="erstatt">✓ Bruk den nye planen</button>
+    <p class="inn">Du kan alltid trykke ↶ Angre i kartet hvis noe ble feil.</p>`);
+  $("erstatt").onclick = () => {
+    husk();
+    overforTilstand(p.rot, ny.rot);
+    p.rot = ny.rot;
+    if ($("tomEtter").checked){ p.innboks = ""; $("innboks").value = ""; oppdaterInnboksKnapper(); }
+    endret(); lukkPanel(); harTilpasset = false; byttFane("kart"); tegnAlt(); tegnPlanliste();
+    visStripe("Kartet er oppdatert", "Angre", () => { angre(); harTilpasset = false; tegnKart(); });
+  };
+}
+
+/* =====================================================================
+   LAGRE OG ÅPNE FIL (Google Disk, PC)
+   ===================================================================== */
+const filnavn = () => "Hjernesprut - " + ((plan() && plan().rot.t) || "plan").replace(/[\\/:*?"<>|]/g, "").slice(0, 60);
+function filTekst(p){
+  return skrivTekst(p.rot) + (p.innboks.trim() ? "\n\n=== Innspill som ikke er sortert ennå ===\n" + p.innboks.trim() + "\n" : "\n");
+}
+async function delFil(fil){
+  if (navigator.canShare && navigator.canShare({ files:[fil] }) && erAndroid){
+    try { await navigator.share({ files:[fil], title:fil.name }); return; } catch(e){ if (e.name === "AbortError") return; }
+  }
+  lastNed(fil);
+}
+function lastNed(fil){
+  const a = document.createElement("a"); a.href = URL.createObjectURL(fil); a.download = fil.name;
+  document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+  toast("Lagret " + fil.name);
+}
+function visLagring(){
+  const p = plan(); if (!p) return;
+  aapnePanel(`
+    <button class="lukk" data-lukk>Lukk</button>
+    <h2>Lagre og åpne</h2>
+    <p class="inn">Planen lagres hele tiden her i nettleseren. For å fortsette på en annen maskin, lagre den som fil på Google Disk og åpne den der.</p>
+    <button class="knapp hoved" id="l-del">☁ Lagre på Google Disk<small>${erAndroid ? "Velg «Disk» i menyen som kommer opp" : "Filen lastes ned. Dra den inn i Google Disk, eller lagre i Google Disk-mappen på PC-en"}</small></button>
+    <button class="knapp" id="l-ned">⬇ Last ned som fil<small>${esc(filnavn())}.txt</small></button>
+    <button class="knapp" id="l-apne">📂 Åpne fil<small>Fra Google Disk, telefonen eller PC-en</small></button>
+    <button class="knapp" id="l-tekst">✎ Se og rediger planen som tekst<small>Samme format som Claude bruker</small></button>
+    <button class="knapp" id="l-bilde">🖼 Lagre kartet som bilde</button>
+    <p class="inn">Filen er vanlig tekst. Du kan åpne den i Google Disk og lese den, og du kan lime den rett inn i Claude.</p>`);
+  const fil = () => new File([filTekst(p)], filnavn() + ".txt", { type:"text/plain" });
+  $("l-del").onclick = () => delFil(fil());
+  $("l-ned").onclick = () => lastNed(fil());
+  $("l-apne").onclick = () => $("filvelger").click();
+  $("l-tekst").onclick = visSomTekst;
+  $("l-bilde").onclick = () => { lukkPanel(); $("bilde").click(); };
+}
+$("lagreknapp").onclick = visLagring;
+$("skuffApne").onclick = () => $("filvelger").click();
+$("filvelger").addEventListener("change", async e => {
+  const f = e.target.files[0]; e.target.value = "";
+  if (!f) return;
+  const tekst = await f.text();
+  const ny = lesTekst(tekst);
+  if (!ny) return toast("Fant ingen plan i filen");
+  // Finnes en plan med samme navn fra før? Da oppdateres den.
+  const finnes = planer.find(p => p.rot.t.toLocaleLowerCase("nb-NO") === ny.rot.t.toLocaleLowerCase("nb-NO"));
+  if (finnes){
+    aktivId = finnes.id; husk(); overforTilstand(finnes.rot, ny.rot);
+    finnes.rot = ny.rot; finnes.innboks = ny.innboks; finnes.endret = Date.now();
+    lagre(true); visPlan(true); tegnPlanliste(); lukkPanel(); lukkSkuff();
+    visStripe("Åpnet og oppdaterte «" + korte(ny.rot.t, 24) + "»", "Angre", angre);
+  } else {
+    const p = nyPlan(null, ny.rot); p.innboks = ny.innboks; $("innboks").value = p.innboks; lagre(true);
+    lukkPanel(); lukkSkuff(); toast("Åpnet «" + ny.rot.t + "»");
+  }
+});
+function visSomTekst(){
+  const p = plan();
+  aapnePanel(`
+    <button class="lukk" data-lukk>Lukk</button>
+    <h2>Planen som tekst</h2>
+    <p class="inn">To mellomrom inn for hvert nivå. <code>@Navn</code> er ansvarlig, <code>22.12</code> er dato og <code>✓</code> betyr ferdig.</p>
+    <div class="felt"><textarea id="rå" spellcheck="false" style="min-height:300px">${esc(skrivTekst(p.rot))}</textarea></div>
+    <div class="knapprad"><button class="knapp hoved" id="t-bruk">✓ Bruk endringene</button><button class="knapp" id="t-kopi">⧉ Kopier</button></div>`);
+  $("t-bruk").onclick = () => {
+    const ny = lesTekst($("rå").value); if (!ny) return toast("Fant ingen plan i teksten");
+    husk(); overforTilstand(p.rot, ny.rot); p.rot = ny.rot; endret(); tegnAlt(); tegnPlanliste(); lukkPanel(); toast("Planen er oppdatert");
+  };
+  $("t-kopi").onclick = async () => toast(await kopier($("rå").value) ? "Kopiert" : "Klarte ikke å kopiere");
+}
+
+/* =====================================================================
+   TALE TIL TEKST (kopiert fra Diktafon og tilpasset innspill)
+   Hver pause gir ny linje, så hvert innspill står for seg.
+   ===================================================================== */
+const KOMMANDOER = [
+  { gruppe:"Styring (si «Direktiv» først)" },
+  { id:"pause",    vis:"pause",          ord:["pause"],                          hva:"Stopper å skrive, men lytter etter «fortsett»" },
+  { id:"fortsett", vis:"fortsett",       ord:["fortsett","fortsette","start"],   hva:"Fortsetter etter pause" },
+  { id:"avslutt",  vis:"avslutt",        ord:["avslutt","avslutte","stopp"],     hva:"Slutter å lytte" },
+  { id:"claude",   vis:"send til Claude",ord:["send til claude","til claude","send"], hva:"Stopper og kopierer alt til Claude" },
+  { gruppe:"Tegn (si «Sett» først)", tegn:true },
+  { id:"punktum",  vis:"punktum",        ord:["punktum","."],                    hva:"Setter punktum" },
+  { id:"komma",    vis:"komma",          ord:["komma",","],                      hva:"Setter komma" },
+  { id:"sporsmal", vis:"spørsmålstegn",  ord:["spørsmålstegn","?"],              hva:"Setter spørsmålstegn" },
+  { id:"linje",    vis:"ny linje",       ord:["ny linje","linjeskift","nytt avsnitt","avsnitt","nytt punkt"], hva:"Starter et nytt innspill på ny linje" },
+  { gruppe:"Rette (si «Direktiv» først)" },
+  { id:"slettset", vis:"slett siste",    ord:["slett siste setning","slett setning","slett siste linje","slett siste"], hva:"Fjerner siste setning eller linje" },
+  { id:"slettord", vis:"slett siste ord",ord:["slett siste ord","slett ord"],     hva:"Fjerner siste ord" },
+  { id:"angre",    vis:"angre",          ord:["angre","angra"],                  hva:"Henter tilbake det du sist slettet" },
+  { id:"hjelp",    vis:"hjelp",          ord:["hjelp"],                          hva:"Viser denne listen" },
+];
+const FRASER = [];
+for (const k of KOMMANDOER) if (k.id) for (const o of k.ord) FRASER.push({ id:k.id, ord:o.split(" ") });
+FRASER.sort((a, b) => b.ord.length - a.ord.length);
+const TEGN_IDER = new Set(["punktum","komma","sporsmal","linje"]);
+const rens = w => w.toLocaleLowerCase("nb-NO").replace(/[«»"'()]/g, "");
+const erTegn = w => /^[.,!?:;]$/.test(w);
+const ordliste = tekst => tekst.match(/[^\s.,!?:;]+|[.,!?:;]/g) || [];
+const stor = w => w.charAt(0).toLocaleUpperCase("nb-NO") + w.slice(1);
+function finnKommando(ordene, i){
+  let j = i;
+  while (j < ordene.length && ordene[j] === ",") j++;
+  for (const f of FRASER){
+    let ok = true;
+    for (let k = 0; k < f.ord.length; k++){ const w = ordene[j + k]; if (w === undefined || rens(w) !== f.ord[k]){ ok = false; break; } }
+    if (ok) return { id:f.id, lengde:(j - i) + f.ord.length };
+  }
+  if (i < ordene.length && erTegn(ordene[i])){
+    const m = { ".":"punktum", ",":"komma", "?":"sporsmal" }[ordene[i]];
+    if (m) return { id:m, lengde:1 };
+  }
+  return null;
+}
+function tegnOrd(){ const t = rens((inn.tegnord || "").trim()); return !t ? [] : t === "sett" ? ["sett","set","sette"] : [t]; }
+
+const hentInnboks = () => plan() ? plan().innboks : "";
+function settInnboks(t){
+  const p = plan(); if (!p) return;
+  p.innboks = t; endret();
+  const ta = $("innboks");
+  if (ta.value !== t){ ta.value = t; ta.scrollTop = ta.scrollHeight; }
+  oppdaterInnboksKnapper();
+}
+function oppdaterInnboksKnapper(){
+  const har = !!hentInnboks().trim();
+  $("tomInnboks").disabled = !har;
+  $("stoppknapp").disabled = modus === "av";
+  const knapp = document.querySelector('.faner [data-fane="innspill"]');
+  const antall = hentInnboks().split("\n").filter(l => l.trim()).length;
+  knapp.textContent = "🎤 Innspill" + (antall ? " (" + antall + ")" : "");
+}
+const slutterSetning = t => /(^|[.!?]\s*|\n\s*)$/.test(t);
+function leggTilOrd(w, forsteIBit){
+  let t = hentInnboks();
+  if (slutterSetning(t)) w = stor(w);
+  else if (forsteIBit && /^\p{Lu}\p{Ll}*$/u.test(w)) w = w.charAt(0).toLocaleLowerCase("nb-NO") + w.slice(1);
+  if (t && !/\s$/.test(t)) t += " ";
+  settInnboks(t + w);
+}
+function leggTilTegn(p){
+  let t = hentInnboks().replace(/[ \t]+$/, "");
+  if (!t) return;
+  settInnboks(t.replace(/[.,!?:;]+$/, "") + p);
+}
+function nyLinje(){
+  const t = hentInnboks().replace(/[ \t]+$/, "");
+  if (t && !t.endsWith("\n")) settInnboks(t + "\n");
+}
+let tekstAngre = [];
+function huskTekst(){ tekstAngre.push(hentInnboks()); if (tekstAngre.length > 50) tekstAngre.shift(); }
+function slettSiste(){
+  const t = hentInnboks().replace(/\s+$/, "");
+  if (!t) return toast("Ingenting å slette");
+  huskTekst();
+  let i = t.length - 2;
+  for (; i >= 0; i--) if (t[i] === "\n" || (/[.!?]/.test(t[i]) && /\s/.test(t[i + 1]))) break;
+  settInnboks(i < 0 ? "" : t.slice(0, i + 1));
+}
+function slettOrd(){ const t = hentInnboks(); if (!t.trim()) return; huskTekst(); settInnboks(t.replace(/\s*\S+\s*$/, "")); }
+
+function behandle(tekst){
+  const ordene = ordliste(tekst);
+  const nok = rens(inn.nokkel.trim());
+  let forste = true;
+  for (let i = 0; i < ordene.length; i++){
+    const w = ordene[i];
+    if (rens(w) === nok){
+      const k = finnKommando(ordene, i + 1);
+      if (k){ utfor(k.id); i += k.lengde; continue; }
+    }
+    if (modus === "dikterer" && tegnOrd().includes(rens(w))){
+      let j = i + 1;
+      if (ordene[j] && rens(ordene[j]) === "inn") j++;
+      const k = finnKommando(ordene, j);
+      if (k && TEGN_IDER.has(k.id)){ utfor(k.id); i = j + k.lengde - 1; continue; }
+    }
+    if (modus !== "dikterer") continue;
+    if (erTegn(w)) leggTilTegn(w); else { leggTilOrd(w, forste); forste = false; }
+  }
+}
+function utfor(id){
+  const navn = (KOMMANDOER.find(k => k.id === id) || {}).vis;
+  if (navigator.vibrate) navigator.vibrate(35);
+  if (id === "fortsett"){ if (modus !== "dikterer"){ settModus("dikterer"); toast("▶ Fortsetter"); } return; }
+  if (id === "avslutt"){ settModus("av"); toast("⏹ Sluttet å lytte"); return; }
+  if (id === "claude"){ settModus("av"); $("tilClaude").click(); return; }
+  if (id === "hjelp"){ visHjelp(); return; }
+  if (id === "pause"){ if (modus === "dikterer"){ settModus("pause"); toast("⏸ Pause – si «" + inn.nokkel + " fortsett»"); } return; }
+  if (modus !== "dikterer") return;
+  switch (id){
+    case "punktum": leggTilTegn("."); break;
+    case "komma": leggTilTegn(","); break;
+    case "sporsmal": leggTilTegn("?"); break;
+    case "linje": nyLinje(); break;
+    case "slettset": slettSiste(); break;
+    case "slettord": slettOrd(); break;
+    case "angre": if (tekstAngre.length) settInnboks(tekstAngre.pop()); else toast("Ingenting å angre"); break;
+  }
+  toast("✓ " + stor(navn));
+}
+
+let modus = "av", gjen = null, skalLytte = false;
+let sistHort = 0, sistTale = 0, ventendeTekst = false, linjeGjort = true, feilPaRad = 0;
+let behandlet, sisteFerdigRa;
+function lytt(){
+  skalLytte = true;
+  if (gjen || !SR) return;
+  const g = new SR();
+  g.lang = "nb-NO"; g.continuous = true; g.interimResults = true; g.maxAlternatives = 1;
+  behandlet = new Set(); sisteFerdigRa = "";
+  g.onstart = () => { feilPaRad = 0; };
+  g.onspeechstart = () => { sistHort = Date.now(); };
+  g.onresult = e => {
+    const na = Date.now(); sistHort = na;
+    let forelopig = "";
+    for (let i = e.resultIndex; i < e.results.length; i++){
+      const r = e.results[i];
+      if (r.isFinal){
+        if (behandlet.has(i)) continue;
+        behandlet.add(i);
+        let t = r[0].transcript;
+        // Android gjentar av og til tidligere tekst i samme økt – ta bare med det nye
+        if (erAndroid && sisteFerdigRa && t.startsWith(sisteFerdigRa)){ const ny = t.slice(sisteFerdigRa.length); sisteFerdigRa = t; t = ny; }
+        else sisteFerdigRa = t;
+        if (!t.trim()) continue;
+        if (!ventendeTekst) sistTale = na;
+        behandle(t);
+        linjeGjort = false;
+      } else forelopig += r[0].transcript;
+    }
+    ventendeTekst = !!forelopig.trim();
+    if (ventendeTekst) sistTale = na;
+    $("horertekst").textContent = forelopig || "…";
+  };
+  g.onerror = e => {
+    if (e.error === "no-speech" || e.error === "aborted") return;
+    if (e.error === "not-allowed" || e.error === "service-not-allowed"){
+      skalLytte = false; settModus("av");
+      visBanner("Appen fikk ikke bruke mikrofonen. Trykk på hengelåsen ved adressefeltet og tillat mikrofon, og prøv igjen.");
+      return;
+    }
+    feilPaRad++;
+    if (e.error === "network") $("horertekst").textContent = "Mangler nett – prøver igjen …";
+  };
+  g.onend = () => {
+    gjen = null; ventendeTekst = false;
+    if (skalLytte){ const vent = feilPaRad ? Math.min(8000, 400 * 2 ** feilPaRad) : 150; setTimeout(() => { if (skalLytte && !gjen) lytt(); }, vent); }
+  };
+  gjen = g;
+  try { g.start(); } catch(e){ gjen = null; setTimeout(() => skalLytte && lytt(), 500); }
+}
+function stoppLytting(){ skalLytte = false; if (gjen){ try { gjen.abort(); } catch(e){} gjen = null; } $("horertekst").textContent = "…"; }
+function settModus(m){
+  modus = m;
+  $("mik").className = m;
+  $("miketikett").textContent = { av:"Start", dikterer:"Pause", pause:"Fortsett" }[m];
+  if (m === "av"){ stoppLytting(); slippSkjerm(); nyLinje(); }
+  else {
+    if (m === "dikterer"){ sistHort = Date.now(); linjeGjort = true; ventendeTekst = false; nyLinje(); }
+    lytt(); holdSkjermVaken();
+  }
+  oppdaterInnboksKnapper(); oppdaterRing();
+}
+$("mik").onclick = () => {
+  if (!SR) return visBanner(STOTTE_TEKST);
+  if (!plan()) nyPlan("Ny plan");
+  settModus(modus === "dikterer" ? "pause" : "dikterer");
+};
+$("stoppknapp").onclick = () => settModus("av");
+$("tomInnboks").onclick = () => {
+  if (!hentInnboks().trim()) return;
+  husk(); const gammel = hentInnboks(); settInnboks("");
+  visStripe("Innspillene er tømt", "Angre", () => settInnboks(gammel));
+};
+$("innboks").addEventListener("input", e => { const p = plan(); if (!p) return; p.innboks = e.target.value; endret(); oppdaterInnboksKnapper(); });
+
+const OMKRETS = 301.6;
+const tidTekst = s => s < 60 ? Math.round(s) + " s" : (Math.floor(s / 60) + " min" + (Math.round(s % 60) ? " " + Math.round(s % 60) + " s" : ""));
+function oppdaterRing(){
+  const r = $("ringfyll");
+  if (modus === "dikterer" && inn.pause){
+    const stille = (Date.now() - sistHort) / 1000;
+    const andel = Math.min(1, stille / inn.pause);
+    r.style.strokeDashoffset = OMKRETS * (1 - andel);
+    r.style.stroke = andel > .75 ? "var(--rod)" : "var(--gul)";
+    $("stille").textContent = stille >= 5 ? "Stille i " + tidTekst(stille) + " av " + tidTekst(inn.pause) + " før den slutter å lytte" : "";
+  } else {
+    r.style.strokeDashoffset = OMKRETS;
+    $("stille").textContent = modus === "pause" ? "Pause. Si «" + inn.nokkel + " fortsett» eller trykk på knappen." : "";
+  }
+}
+setInterval(() => {
+  // Pause i talen = nytt innspill på ny linje
+  if (modus === "dikterer" && inn.nylinje && !linjeGjort && !ventendeTekst && Date.now() - sistTale > inn.nylinje * 1000){
+    linjeGjort = true;
+    const t = hentInnboks().replace(/[ \t]+$/, "");
+    if (t && /[\p{L}\p{N})"»]$/u.test(t)) settInnboks(t + ".");
+    nyLinje();
+  }
+  if (modus === "dikterer" && inn.pause && Date.now() - sistHort > inn.pause * 1000){ settModus("av"); toast("Sluttet å lytte etter " + tidTekst(inn.pause) + " stillhet"); }
+  oppdaterRing();
+}, 500);
+let skjermLas = null;
+async function holdSkjermVaken(){
+  if (!inn.vaken || skjermLas || !("wakeLock" in navigator)) return;
+  try { skjermLas = await navigator.wakeLock.request("screen"); skjermLas.addEventListener("release", () => skjermLas = null); } catch(e){}
+}
+function slippSkjerm(){ if (skjermLas){ skjermLas.release(); skjermLas = null; } }
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible" && modus !== "av"){ holdSkjermVaken(); if (!gjen) lytt(); }
+  if (document.visibilityState === "hidden") lagre(true);
+});
+
+/* =====================================================================
+   FANER, SKUFF, PANELER
+   ===================================================================== */
+let fane = "kart";
+function byttFane(f){
+  fane = f;
+  document.querySelectorAll(".faner button").forEach(b => b.classList.toggle("valgt", b.dataset.fane === f));
+  $("vKart").classList.toggle("skjult", f !== "kart");
+  $("vOversikt").classList.toggle("skjult", f !== "oversikt");
+  $("vInnspill").classList.toggle("skjult", f !== "innspill");
+  if (f === "kart") requestAnimationFrame(() => { if (!harTilpasset && tilpass()) harTilpasset = true; });
+  if (f === "oversikt") tegnOversikt();
+}
+document.querySelector(".faner").addEventListener("click", e => { const b = e.target.closest("button"); if (b) byttFane(b.dataset.fane); });
+// På bred skjerm vises innspill alltid til høyre; hopp bort fra fanen hvis den er skjult
+matchMedia("(min-width:1000px)").addEventListener("change", m => { if (m.matches && fane === "innspill") byttFane("kart"); else tilpass(); });
+
+function tegnAlt(){ tegnKart(); if (fane === "oversikt") tegnOversikt(); }
+function visPlan(nyttKart){
+  const p = plan();
+  $("plannavn").value = p ? p.rot.t : "";
+  $("innboks").value = p ? p.innboks : "";
+  valgtId = null; tekstAngre = [];
+  $("angre").disabled = !angreStabel.length;
+  if (nyttKart) harTilpasset = false;
+  tegnAlt(); oppdaterInnboksKnapper();
+  if (nyttKart && fane === "kart") requestAnimationFrame(tilpass);
+}
+$("plannavn").addEventListener("input", e => { const p = plan(); if (!p) return; p.rot.t = e.target.value; endret(); tegnKart(); tegnPlanliste(); });
+
+function tegnPlanliste(){
+  const el = $("planliste"); el.innerHTML = "";
+  for (const p of [...planer].sort((a, b) => b.endret - a.endret)){
+    const b = document.createElement("button");
+    b.className = "plan" + (p.id === aktivId ? " aktiv" : "");
+    const t = document.createElement("b"); t.textContent = p.rot.t || "Uten navn";
+    const f = fremdrift(p.rot);
+    const s = document.createElement("small");
+    s.textContent = new Date(p.endret).toLocaleString("nb-NO", { day:"numeric", month:"short", hour:"2-digit", minute:"2-digit" }) + " · " + f.ferdig + " av " + f.totalt + " ferdig";
+    b.append(t, s);
+    b.onclick = () => { if (modus !== "av") settModus("av"); aktivId = p.id; angreStabel = []; lagre(true); visPlan(true); tegnPlanliste(); lukkSkuff(); };
+    el.append(b);
+  }
+  const slett = document.createElement("button");
+  slett.className = "knapp rod"; slett.style.marginTop = "10px"; slett.textContent = "🗑 Slett planen som er åpen";
+  slett.onclick = () => {
+    const p = plan(); if (!p) return;
+    if (!slett.dataset.sikker){ slett.dataset.sikker = 1; slett.textContent = "Trykk igjen for å slette «" + korte(p.rot.t, 20) + "»"; setTimeout(() => { slett.textContent = "🗑 Slett planen som er åpen"; delete slett.dataset.sikker; }, 3500); return; }
+    const plass = planer.indexOf(p);
+    planer = planer.filter(x => x !== p); aktivId = planer[0] ? planer[0].id : null;
+    if (!aktivId) nyPlan("Ny plan"); else { lagre(true); visPlan(true); }
+    tegnPlanliste();
+    visStripe("Slettet «" + korte(p.rot.t, 24) + "»", "Angre", () => { planer.splice(plass, 0, p); aktivId = p.id; lagre(true); visPlan(true); tegnPlanliste(); });
+  };
+  if (planer.length) el.append(slett);
+}
+function lukkSkuff(){ $("skuff").classList.remove("apen"); $("skjerm").classList.add("skjult"); }
+$("skuffknapp").onclick = () => { tegnPlanliste(); $("skuff").classList.add("apen"); $("skjerm").classList.remove("skjult"); };
+$("skjerm").onclick = lukkSkuff;
+$("nyPlan").onclick = () => {
+  aapnePanel(`
+    <button class="lukk" data-lukk>Lukk</button>
+    <h2>Ny plan</h2>
+    <p class="inn">Hva skal du planlegge? Det blir midten av hjernekartet.</p>
+    <div class="felt"><input type="text" id="np-navn" placeholder="For eksempel: Julen, Hytteturen, Bursdag"></div>
+    <button class="knapp hoved" id="np-lag">Lag planen</button>`);
+  $("np-navn").focus();
+  const lag = () => { const n = $("np-navn").value.trim(); if (!n) return $("np-navn").focus(); lukkPanel(); lukkSkuff(); nyPlan(n); byttFane(matchMedia("(min-width:1000px)").matches ? "kart" : "innspill"); toast("Planen «" + n + "» er laget"); };
+  $("np-lag").onclick = lag;
+  $("np-navn").addEventListener("keydown", e => { if (e.key === "Enter") lag(); });
+};
+
+function aapnePanel(html){ $("panel").innerHTML = html; $("panelbg").classList.remove("skjult"); $("panel").querySelectorAll("[data-lukk]").forEach(b => b.onclick = lukkPanel); }
+function lukkPanel(){
+  $("panelbg").classList.add("skjult");
+  if (valgtId){
+    // Et nytt punkt som aldri fikk tekst, fjernes igjen
+    const f = finn(valgtId);
+    if (f && f.forelder && !f.n.t.trim() && !f.n.barn.length){ f.forelder.barn = f.forelder.barn.filter(x => x !== f.n); endret(); }
+    valgtId = null; tegnAlt();
+  }
+}
+$("panelbg").addEventListener("click", e => { if (e.target === $("panelbg")) lukkPanel(); });
+document.addEventListener("keydown", e => {
+  if (e.key === "Escape") lukkPanel();
+  if ((e.ctrlKey || e.metaKey) && e.key === "z" && !/INPUT|TEXTAREA/.test(document.activeElement.tagName)){ e.preventDefault(); angre(); }
+});
+
+function visHjelp(){
+  let rader = "";
+  for (const k of KOMMANDOER){
+    if (k.gruppe){ rader += `<tr><td colspan="2" style="color:var(--tekst2);font-size:.78rem;text-transform:uppercase;letter-spacing:.05em;padding-top:14px">${esc(k.gruppe)}</td></tr>`; continue; }
+    rader += `<tr><td><span class="nok">${esc(TEGN_IDER.has(k.id) ? inn.tegnord || inn.nokkel : inn.nokkel)}</span> ${esc(k.vis)}</td><td>${esc(k.hva)}</td></tr>`;
+  }
+  const valg = (liste, verdi) => liste.map(([v, t]) => `<option value="${v}" ${+v === +verdi ? "selected" : ""}>${t}</option>`).join("");
+  aapnePanel(`
+    <button class="lukk" data-lukk>Lukk</button>
+    <h2>Slik bruker du Hjernesprut</h2>
+    <ol class="steg">
+      <li><b>Ny plan:</b> trykk ☰ og «+ Ny plan», og gi den et navn, for eksempel Julen.</li>
+      <li><b>Innspill:</b> trykk på mikrofonen og si alt du kommer på, i hvilken som helst rekkefølge. Hver pause gir en ny linje.</li>
+      <li><b>Kopier til Claude:</b> lim inn i Claude. Claude sorterer alt på riktig grein, med ansvarlig og dato.</li>
+      <li><b>Lim inn fra Claude:</b> kopier svaret og trykk knappen. Kartet og oversikten tegnes på nytt.</li>
+      <li><b>Fortsett på PC:</b> trykk 💾 og «Lagre på Google Disk». Åpne fila i Hjernesprut på PC-en.</li>
+    </ol>
+    <p class="inn">I kartet kan du trykke på et punkt for å endre tekst, ansvarlig, dato og ferdig, legge til underpunkter, flytte eller slette. Dra for å flytte kartet, og bruk to fingre eller musehjulet for å zoome.</p>
+    <h2 style="margin-top:16px">Talekommandoer</h2>
+    <table class="kom">${rader}</table>
+    <h2 style="margin-top:18px">Innstillinger</h2>
+    <div class="felt bryter"><label for="i-forslag">Be Claude foreslå ting jeg har glemt<small>Havner under «Forslag fra Claude»</small></label><input type="checkbox" id="i-forslag" ${inn.forslag ? "checked" : ""}></div>
+    <div class="felt"><label for="i-nylinje">Ny linje ved pause i talen</label><select id="i-nylinje">${valg([[0, "Av"], [2, "Etter 2 sekunder"], [3, "Etter 3 sekunder"], [4, "Etter 4 sekunder"], [6, "Etter 6 sekunder"]], inn.nylinje)}</select></div>
+    <div class="felt"><label for="i-pause">Slutt å lytte etter stillhet i</label><select id="i-pause">${valg([[30, "30 sekunder"], [60, "1 minutt"], [120, "2 minutter"], [300, "5 minutter"], [0, "Aldri"]], inn.pause)}</select></div>
+    <div class="to">
+      <div class="felt"><label for="i-nok">Nøkkelord for styring</label><input type="text" id="i-nok" value="${esc(inn.nokkel)}"></div>
+      <div class="felt"><label for="i-tegn">Ord foran tegn</label><input type="text" id="i-tegn" value="${esc(inn.tegnord)}"></div>
+    </div>
+    <div class="felt bryter"><label for="i-vaken">Hold skjermen på mens appen lytter</label><input type="checkbox" id="i-vaken" ${inn.vaken ? "checked" : ""}></div>`);
+  $("i-forslag").onchange = e => { inn.forslag = e.target.checked; lagreInn(); };
+  $("i-nylinje").onchange = e => { inn.nylinje = +e.target.value; lagreInn(); };
+  $("i-pause").onchange = e => { inn.pause = +e.target.value; lagreInn(); };
+  $("i-nok").oninput = e => { inn.nokkel = e.target.value.trim().split(/\s+/)[0] || STD.nokkel; lagreInn(); };
+  $("i-tegn").oninput = e => { inn.tegnord = e.target.value.trim().split(/\s+/)[0] || ""; lagreInn(); };
+  $("i-vaken").onchange = e => { inn.vaken = e.target.checked; lagreInn(); };
+}
+$("innstknapp").onclick = visHjelp;
+
+/* ---------- Små hjelpere ---------- */
+let toastTimer;
+function toast(t){ const el = $("toast"); el.textContent = t; el.classList.add("vis"); clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove("vis"), 2400); }
+let stripeTimer;
+function visStripe(tekst, knapp, gjor){
+  $("stripetekst").textContent = tekst; $("stripeknapp").textContent = knapp;
+  $("stripeknapp").onclick = () => { skjulStripe(); gjor(); };
+  $("stripe").classList.remove("skjult");
+  clearTimeout(stripeTimer); stripeTimer = setTimeout(skjulStripe, 9000);
+}
+function skjulStripe(){ $("stripe").classList.add("skjult"); }
+function visBanner(t){ const b = $("banner"); b.textContent = t; b.classList.remove("skjult"); }
+const STOTTE_TEKST = "Denne nettleseren kan ikke gjøre tale om til tekst. Åpne appen i Chrome eller Edge. Du kan fortsatt skrive innspillene.";
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", tegnKart);
+
+/* ---------- Oppstart ---------- */
+if (!planer.length){ const p = nyPlan(null, eksempelplan()); p.innboks = ""; lagre(true); }
+if (!plan()) aktivId = planer[0].id;
+visPlan(true); tegnPlanliste(); settModus("av");
+if (!SR) visBanner(STOTTE_TEKST);
+if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
+window.addEventListener("pagehide", () => lagre(true));
+</script>
+</body>
+</html>
