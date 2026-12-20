@@ -120,6 +120,20 @@ header .rom{flex:1}
 .sideknapp{display:flex;flex-direction:column;align-items:center;gap:3px;border:0;background:none;color:var(--tekst2);font-size:.78rem;min-width:60px}
 .sideknapp .sirkel{width:46px;height:46px;border-radius:50%;background:var(--flate);border:1px solid var(--linje);display:grid;place-items:center;box-shadow:var(--skygge);color:var(--tekst);font-size:1.2rem}
 .sideknapp:disabled{opacity:.35}
+.modusvalg{display:flex;background:var(--flate2);border:1px solid var(--linje);border-radius:12px;padding:3px;gap:2px}
+.modusvalg button{flex:1;border:0;background:none;border-radius:9px;padding:7px 8px;font-size:.88rem;color:var(--tekst2);font-weight:700}
+.modusvalg button.valgt{background:var(--lilla);color:#fff}
+#logg{flex:1;overflow:auto;padding:10px 14px;font-size:.95rem}
+#logg .l{padding:5px 0;border-bottom:1px dashed var(--linje);display:flex;gap:8px}
+#logg .l b{font-weight:600}
+#logg .l small{color:var(--tekst2);margin-left:auto;white-space:nowrap}
+#logg .tomlogg{color:var(--tekst2);line-height:1.6}
+#kartmik{background:linear-gradient(145deg,#8a3dff,#5b16c4)!important;color:#fff;border:0!important}
+#kartmik.dikterer{background:linear-gradient(145deg,#ff5d72,#c31a36)!important;animation:puls 1.6s infinite}
+#kartmik.pause{background:linear-gradient(145deg,#ffc04a,#d9870b)!important}
+.hint.lytter{color:var(--tekst);font-weight:600;border-color:var(--lilla);max-width:80%;overflow:hidden;text-overflow:ellipsis;pointer-events:none}
+@keyframes glod{50%{opacity:.35}}
+#kart .aktivring{animation:glod 1.4s infinite}
 .claudeknapper{display:grid;grid-template-columns:1fr 1fr;gap:8px}
 .stor{border:0;border-radius:14px;padding:12px 12px;font-weight:700;display:flex;align-items:center;justify-content:center;gap:8px;font-size:.95rem;text-align:center;line-height:1.2}
 .stor.a{background:linear-gradient(135deg,#d97757,#c15f3c);color:#fff;box-shadow:0 6px 16px rgba(193,95,60,.35)}
@@ -225,6 +239,7 @@ code{background:var(--flate2);border:1px solid var(--linje);border-radius:6px;pa
         <button id="bilde" title="Lagre kartet som bilde">🖼 Bilde</button>
       </div>
       <div class="kartverktoy">
+        <button id="kartmik" title="Snakk inn på kartet" aria-label="Snakk inn på kartet">🎤</button>
         <button id="zinn" title="Zoom inn" aria-label="Zoom inn">＋</button>
         <button id="zut" title="Zoom ut" aria-label="Zoom ut">－</button>
         <button id="tilpass" title="Vis hele kartet" aria-label="Vis hele kartet">⤢</button>
@@ -249,8 +264,12 @@ code{background:var(--flate2);border:1px solid var(--linje);border-radius:6px;pa
 
   <!-- Innspill med tale -->
   <section class="vis skjult" id="vInnspill">
-    <h2>🎤 Innspill <small>Si alt som det faller deg inn. Rotete er helt greit.</small></h2>
+    <h2>🎤 Innspill <small id="innspillhjelp"></small></h2>
+    <div class="modusvalg" role="group" aria-label="Hvor talen skal">
+      <button id="mRett">🗺 Rett på kartet</button><button id="mFritt">✳ Fritt til Claude</button>
+    </div>
     <div class="ark">
+      <div id="logg" class="skjult"></div>
       <textarea id="innboks" placeholder="Trykk på mikrofonen og snakk, eller skriv. For eksempel: «Vi må huske ribbe og surkål, Kari ordner pinnekjøtt til første juledag. Juletreet hentes 20.12. Gaver til barnebarna, Ola kjøper til Emma.»&#10;&#10;Når du er ferdig, trykk «Kopier til Claude»."></textarea>
       <div id="horer"><span class="etikett">Hører</span><span id="horertekst">…</span></div>
     </div>
@@ -267,7 +286,7 @@ code{background:var(--flate2);border:1px solid var(--linje);border-radius:6px;pa
       <button class="sideknapp" id="stoppknapp" disabled><span class="sirkel">⏹</span>Stopp</button>
     </div>
     <div class="claudeknapper">
-      <button class="stor a" id="tilClaude">✳ Kopier til Claude<small>Innspill + planen + instruks</small></button>
+      <button class="stor a" id="tilClaude">✳ <span id="tilClaudeTekst">Kopier til Claude</span><small id="tilClaudeSmaa">Innspill + planen + instruks</small></button>
       <button class="stor b" id="fraClaude">⤵ Lim inn fra Claude<small>Tegner kartet på nytt</small></button>
     </div>
   </section>
@@ -606,6 +625,12 @@ function tegnKart(){
       ${n.barn.length && n.b ? `<circle cx="${n._ut[0].toFixed(1)}" cy="${n._ut[1].toFixed(1)}" r="5" fill="${n._farge}"/>` : ""}
     </g>`;
   }
+  // Den aktive greinen (der stemmen legger nye punkter) får en lysende ring
+  if (kartModus()){
+    const akt = aktivNode() || rot;
+    if (akt === rot) noder += `<circle class="aktivring" r="${rot._r + 12}" fill="none" stroke="#ff2d8a" stroke-width="4" stroke-dasharray="10 7" pointer-events="none"/>`;
+    else if (akt._bx !== undefined) noder += `<rect class="aktivring" x="${(akt._bx - 6).toFixed(1)}" y="${(akt._by - 6).toFixed(1)}" width="${(akt._w + 12).toFixed(1)}" height="${akt._h + 12}" rx="${Math.min(akt._h / 2 + 6, 20)}" fill="none" stroke="#ff2d8a" stroke-width="3.5" stroke-dasharray="9 6" pointer-events="none"/>`;
+  }
   verden.innerHTML = `<defs><linearGradient id="rotfarge" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7b2ff7"/><stop offset="1" stop-color="#e0157f"/></linearGradient></defs>` + lenker + noder;
   // Utstrekning (for «vis hele kartet» og bilde)
   let x0 = -rot._r, y0 = -rot._r, x1 = rot._r, y1 = rot._r;
@@ -735,6 +760,7 @@ function aapnePunkt(id){
     <div class="felt"><label for="p-flytt">Ligger under</label><select id="p-flytt">${steder.join("")}</select></div>`}
     <div class="knapprad">
       <button class="knapp hoved" id="p-ny">＋ Nytt underpunkt</button>
+      <button class="knapp" id="p-aktiv">🎤 Snakk inn her</button>
       ${n.barn.length ? `<button class="knapp" id="p-brett">${n.b ? "▸ Vis underpunkter (" + tellAlle(n) + ")" : "▾ Skjul underpunkter"}</button>` : ""}
       ${erRot ? "" : `<button class="knapp rod" id="p-slett">🗑 Slett${n.barn.length ? " med underpunkter" : ""}</button>`}
     </div>`);
@@ -756,6 +782,11 @@ function aapnePunkt(id){
       visStripe("Slettet «" + korte(n.t, 30) + "»", "Angre", angre);
     };
   }
+  $("p-aktiv").onclick = () => {
+    settAktiv(erRot ? null : n.id); lukkPanel();
+    if (kartModus() && modus !== "dikterer" && SR) settModus("dikterer");
+    toast("🎤 Nye punkter havner under «" + korte(n.t, 30) + "»");
+  };
   $("p-ny").onclick = () => {
     husk(); const ny = nyNode(""); n.barn.push(ny); n.b = false;
     endret(); tegnAlt(); aapnePunkt(ny.id); setTimeout(() => $("p-t") && $("p-t").focus(), 50);
@@ -895,7 +926,7 @@ ${skrivTekst(p.rot)}
 \`\`\`
 
 NYE INNSPILL:
-${(p.innboks || "").trim() || "(ingen nye innspill – se over planen og gjør den bedre)"}
+${(p.innboks || "").trim() || "(ingen nye innspill – rydd planen: rett feil fra talegjenkjenningen, del opp punkter som inneholder flere ting, slå sammen det som er likt, og flytt punkter som ligger på feil grein)"}
 `;
 }
 async function kopier(tekst){
@@ -1045,6 +1076,13 @@ const KOMMANDOER = [
   { id:"avslutt",  vis:"avslutt",        ord:["avslutt","avslutte","stopp"],     hva:"Slutter å lytte" },
   { id:"claude",   vis:"send til Claude",ord:["send til claude","til claude","send"], hva:"Stopper og kopierer alt til Claude" },
   { id:"nyplan",   vis:"ny plan …",      ord:["ny plan","nytt prosjekt"],         hva:"Starter en ny plan. Det du sier etter (fram til pause) blir navnet, f.eks. «Direktiv ny plan Hytteturen»" },
+  { gruppe:"Bygge kartet (si «Sett» eller «Direktiv» først)" },
+  { id:"grein",    vis:"grein …",        ord:["grein","gren","ny grein","ny gren","hovedgrein"], hva:"Ny grein fra midten med navnet du sier. Den blir aktiv, og det du sier etterpå havner under den" },
+  { id:"under",    vis:"under …",        ord:["under","gå til","inn i"],          hva:"Går til en grein du har (finner den som ligner mest). Finnes den ikke, lages den under den aktive greinen" },
+  { id:"opp",      vis:"opp",            ord:["opp","tilbake"],                   hva:"Går ett nivå opp" },
+  { id:"midten",   vis:"midten",         ord:["midten","midt","sentrum"],         hva:"Går til midten. Det du sier etterpå blir nye hovedgreiner" },
+  { id:"ansvarlig",vis:"ansvarlig …",    ord:["ansvarlig","ansvar"],              hva:"Setter ansvarlig på punktet du sa sist" },
+  { id:"dato",     vis:"dato …",         ord:["dato","frist"],                    hva:"Setter dato på punktet du sa sist, f.eks. «sett dato 22. desember»" },
   { gruppe:"Tittel og overskrift (si «Sett» eller «Direktiv» først)" },
   { id:"tittel",   vis:"tittel …",       ord:["tittel","navn"],                   hva:"Det du sier etter (fram til pause) blir navnet på planen, i midten av kartet" },
   { id:"overskrift", vis:"overskrift …", ord:["overskrift","mellomoverskrift","grein","gren"], hva:"Det du sier etter blir en overskrift i innspillene. Det du sier etterpå havner under greinen med det navnet" },
@@ -1062,7 +1100,8 @@ const KOMMANDOER = [
 const FRASER = [];
 for (const k of KOMMANDOER) if (k.id) for (const o of k.ord) FRASER.push({ id:k.id, ord:o.split(" ") });
 FRASER.sort((a, b) => b.ord.length - a.ord.length);
-const TEGN_IDER = new Set(["punktum","komma","sporsmal","linje","tittel","overskrift"]);
+const TEGN_IDER = new Set(["punktum","komma","sporsmal","linje","tittel","overskrift","grein","under","opp","midten","ansvarlig","dato"]);
+const FANGST_IDER = new Set(["tittel","overskrift","nyplan","grein","under","ansvarlig","dato"]);
 const rens = w => w.toLocaleLowerCase("nb-NO").replace(/[«»"'()]/g, "");
 const erTegn = w => /^[.,!?:;]$/.test(w);
 const ordliste = tekst => tekst.match(/[^\s.,!?:;]+|[.,!?:;]/g) || [];
@@ -1099,26 +1138,164 @@ function oppdaterInnboksKnapper(){
   const antall = hentInnboks().split("\n").filter(l => l.trim()).length;
   knapp.textContent = "🎤 Innspill" + (antall ? " (" + antall + ")" : "");
 }
+/* =====================================================================
+   BYGGE KARTET MED STEMMEN («Rett på kartet»)
+   Det du sier samles i et utkast. Ved pause blir utkastet et nytt punkt
+   under den aktive greinen. «Sett grein X», «sett under X», «sett opp»,
+   «sett midten», «sett ansvarlig X» og «sett dato X» styrer.
+   ===================================================================== */
+const kartModus = () => inn.rett !== false;
+let utkast = "";
+let lagtTil = [];      // punkter lagt til med stemmen (for «slett siste»)
+let logglinjer = [];
+const aktivNode = () => { const p = plan(); if (!p || !p.aktiv) return null; const f = finn(p.aktiv); return f ? f.n : null; };
+function settAktiv(id){ const p = plan(); if (!p) return; p.aktiv = id; endret(); tegnKart(); oppdaterStatus(); }
+const hentMal = () => kartModus() ? utkast : hentInnboks();
+function settMal(t){ if (kartModus()){ utkast = t; oppdaterStatus(); } else settInnboks(t); }
+function stiTil(n){ const f = finn(n.id); return f ? [...f.sti.slice(1).map(x => x.t), n.t].join(" › ") : n.t; }
+function logg(tekst){
+  logglinjer.push({ tekst, tid: new Date() });
+  if (logglinjer.length > 200) logglinjer.shift();
+  tegnLogg();
+}
+function tegnLogg(){
+  const el = $("logg");
+  if (!logglinjer.length){
+    el.innerHTML = `<div class="tomlogg">Trykk på mikrofonen og snakk. Hver pause blir et nytt punkt på kartet.<br>
+      <b>«Sett grein Loft»</b> lager en ny grein fra midten og gjør den aktiv.<br>
+      <b>«Sett under Stue»</b> går til en grein du har (eller lager den).<br>
+      <b>«Sett opp»</b> og <b>«sett midten»</b> flytter deg tilbake.<br>
+      <b>«Sett ansvarlig Kari»</b> og <b>«sett dato 22.12»</b> gjelder siste punkt.<br>
+      Når du er ferdig, trykk <b>Rydd med Claude</b>.</div>`;
+    return;
+  }
+  el.innerHTML = logglinjer.map(l => `<div class="l"><b>${esc(l.tekst)}</b><small>${l.tid.toLocaleTimeString("nb-NO", { hour:"2-digit", minute:"2-digit" })}</small></div>`).join("");
+  el.scrollTop = el.scrollHeight;
+}
+function oppdaterStatus(){
+  const h = $("hint");
+  if (kartModus() && modus !== "av"){
+    const akt = aktivNode();
+    h.classList.remove("skjult"); h.classList.add("lytter");
+    h.textContent = (modus === "pause" ? "⏸ " : "🎤 ") + (akt ? "Under «" + korte(akt.t, 24) + "»" : "Fra midten") + (utkast ? ": " + utkast + " …" : "");
+  } else { h.classList.remove("lytter"); h.textContent = "Trykk på et punkt for å endre det"; }
+  $("horertekst").textContent = kartModus() && utkast ? utkast : ($("horertekst").textContent || "…");
+}
+// Gjør utkastet om til et nytt punkt under den aktive greinen
+function leggPunkt(){
+  const tekst = utkast.replace(/[\s.,;:]+$/, "").trim();
+  utkast = "";
+  if (!tekst){ oppdaterStatus(); return null; }
+  const p = plan(); if (!p) return null;
+  const forelder = aktivNode() || p.rot;
+  const info = lesLinje(tekst);
+  if (!info.t){ oppdaterStatus(); return null; }
+  husk();
+  const n = Object.assign(nyNode(""), info); n.t = stor(n.t);
+  forelder.barn.push(n); forelder.b = false;
+  lagtTil.push(n.id);
+  endret(); tegnAlt(); oppdaterStatus();
+  logg("＋ " + stiTil(n));
+  synligGjor(n);
+  return n;
+}
+// Flytt kartet hvis det nye punktet havnet utenfor skjermen
+function synligGjor(n){
+  if (n._bx === undefined || $("vKart").classList.contains("skjult")) return;
+  const r = $("kartramme").getBoundingClientRect();
+  const x0 = n._bx * vis.s + vis.x, y0 = n._by * vis.s + vis.y, x1 = x0 + n._w * vis.s, y1 = y0 + n._h * vis.s;
+  if (x0 < 10 || y0 < 50 || x1 > r.width - 70 || y1 > r.height - 70){
+    // Liten skjerm: flytt kartet så det nye punktet står midt på. Stor skjerm: vis hele kartet.
+    if (r.width < 700){ vis.x = r.width / 2 - (n._bx + n._w / 2) * vis.s; vis.y = r.height / 2 - (n._by + n._h / 2) * vis.s; brukVis(); }
+    else tilpass();
+  }
+}
+// Finn greinen som ligner mest på det du sa
+const normal = s => s.toLocaleLowerCase("nb-NO").replace(/[^\p{L}\p{N} ]/gu, "").replace(/\s+/g, " ").trim();
+function likhet(a, b){
+  a = normal(a); b = normal(b);
+  if (!a || !b) return 0;
+  if (a === b) return 1;
+  if (b.startsWith(a) || a.startsWith(b)) return 0.9;
+  if (b.includes(a) || a.includes(b)) return 0.8;
+  const m = a.length, n = b.length, d = Array.from({ length: m + 1 }, (_, i) => [i]);
+  for (let j = 1; j <= n; j++) d[0][j] = j;
+  for (let i = 1; i <= m; i++) for (let j = 1; j <= n; j++) d[i][j] = Math.min(d[i - 1][j] + 1, d[i][j - 1] + 1, d[i - 1][j - 1] + (a[i - 1] === b[j - 1] ? 0 : 1));
+  return 1 - d[m][n] / Math.max(m, n);
+}
+function finnGrein(navn, bareHoved){
+  const p = plan(); let best = null, score = 0;
+  const kandidater = bareHoved ? p.rot.barn.map(n => [n, []]) : [];
+  if (!bareHoved) gaa(p.rot, (n, f) => { if (n !== p.rot) kandidater.push([n, f]); });
+  for (const [n, f] of kandidater){
+    const sc = likhet(navn, n.t) - f.length * 0.01;   // litt fordel til greiner nær midten
+    if (sc > score){ score = sc; best = n; }
+  }
+  return score >= 0.6 ? best : null;
+}
+function nyGreinMedStemme(navn, underAktiv){
+  const p = plan();
+  const finnes = underAktiv ? finnGrein(navn, false) : finnGrein(navn, true);
+  if (finnes && (underAktiv || likhet(navn, finnes.t) >= 0.85)){
+    settAktiv(finnes.id); logg("🎤 Til «" + stiTil(finnes) + "»"); toast("🎤 Under «" + korte(finnes.t, 30) + "»"); return;
+  }
+  husk();
+  const forelder = underAktiv ? (aktivNode() || p.rot) : p.rot;
+  const n = nyNode(stor(navn)); forelder.barn.push(n); forelder.b = false;
+  lagtTil.push(n.id);
+  p.aktiv = n.id; endret(); tegnAlt(); oppdaterStatus();
+  logg("🌿 Ny grein «" + stiTil(n) + "»"); toast("🌿 Ny grein: " + n.t);
+  synligGjor(n);
+}
+// «22. desember», «22.12», «i morgen» … blir dd.mm
+const MANEDER = ["januar","februar","mars","april","mai","juni","juli","august","september","oktober","november","desember"];
+function tolkDato(t){
+  const s = t.toLocaleLowerCase("nb-NO");
+  const idag = new Date();
+  const dm = d => d.getDate() + "." + (d.getMonth() + 1);
+  if (/\bi dag\b/.test(s)) return dm(idag);
+  if (/\bi morgen\b/.test(s)){ const d = new Date(idag); d.setDate(d.getDate() + 1); return dm(d); }
+  let m = s.match(/(\d{1,2})\.?\s*(januar|februar|mars|april|mai|juni|juli|august|september|oktober|november|desember)/);
+  if (m) return +m[1] + "." + (MANEDER.indexOf(m[2]) + 1);
+  m = s.match(/(\d{1,2})\s*[.\/]\s*(\d{1,2})/);
+  if (m) return +m[1] + "." + +m[2];
+  return t.trim();
+}
+function sistePunkt(){ for (let i = lagtTil.length - 1; i >= 0; i--){ const f = finn(lagtTil[i]); if (f) return f.n; } return aktivNode(); }
+
 const slutterSetning = t => /(^|[.!?]\s*|\n\s*)$/.test(t);
 function leggTilOrd(w, forsteIBit){
-  let t = hentInnboks();
+  let t = hentMal();
   if (slutterSetning(t)) w = stor(w);
   else if (forsteIBit && /^\p{Lu}\p{Ll}*$/u.test(w)) w = w.charAt(0).toLocaleLowerCase("nb-NO") + w.slice(1);
   if (t && !/\s$/.test(t)) t += " ";
-  settInnboks(t + w);
+  settMal(t + w);
 }
 function leggTilTegn(p){
-  let t = hentInnboks().replace(/[ \t]+$/, "");
+  let t = hentMal().replace(/[ \t]+$/, "");
   if (!t) return;
-  settInnboks(t.replace(/[.,!?:;]+$/, "") + p);
+  settMal(t.replace(/[.,!?:;]+$/, "") + p);
 }
 function nyLinje(){
+  if (kartModus()){ leggPunkt(); return; }
   const t = hentInnboks().replace(/[ \t]+$/, "");
   if (t && !t.endsWith("\n")) settInnboks(t + "\n");
 }
 let tekstAngre = [];
 function huskTekst(){ tekstAngre.push(hentInnboks()); if (tekstAngre.length > 50) tekstAngre.shift(); }
 function slettSiste(){
+  if (kartModus()){
+    if (utkast.trim()){ utkast = ""; oppdaterStatus(); return; }
+    while (lagtTil.length){
+      const f = finn(lagtTil.pop());
+      if (f && f.forelder){
+        husk(); f.forelder.barn = f.forelder.barn.filter(x => x !== f.n);
+        if (plan().aktiv === f.n.id) plan().aktiv = f.forelder === plan().rot ? null : f.forelder.id;
+        endret(); tegnAlt(); oppdaterStatus(); logg("🗑 Slettet «" + f.n.t + "»"); return;
+      }
+    }
+    return toast("Ingenting å slette");
+  }
   const t = hentInnboks().replace(/\s+$/, "");
   if (!t) return toast("Ingenting å slette");
   huskTekst();
@@ -1126,7 +1303,7 @@ function slettSiste(){
   for (; i >= 0; i--) if (t[i] === "\n" || (/[.!?]/.test(t[i]) && /\s/.test(t[i + 1]))) break;
   settInnboks(i < 0 ? "" : t.slice(0, i + 1));
 }
-function slettOrd(){ const t = hentInnboks(); if (!t.trim()) return; huskTekst(); settInnboks(t.replace(/\s*\S+\s*$/, "")); }
+function slettOrd(){ const t = hentMal(); if (!t.trim()) return; if (!kartModus()) huskTekst(); settMal(t.replace(/\s*\S+\s*$/, "")); }
 
 function behandle(tekst){
   const ordene = ordliste(tekst);
@@ -1142,7 +1319,9 @@ function behandle(tekst){
       let j = i + 1;
       if (ordene[j] && rens(ordene[j]) === "inn") j++;
       const k = finnKommando(ordene, j);
-      if (k && TEGN_IDER.has(k.id)){ utfor(k.id); i = j + k.lengde - 1; continue; }
+      // «sett opp» og «sett midten» teller bare som kommando når de står alene (ikke «sett opp juletreet»)
+      const alene = k && !ordene.slice(j + k.lengde).some(x => !erTegn(x));
+      if (k && TEGN_IDER.has(k.id) && (!["opp","midten"].includes(k.id) || alene)){ utfor(k.id); i = j + k.lengde - 1; continue; }
     }
     if (fangst){ fangst.ord.push(w); continue; }  // ord til tittel/overskrift/ny plan
     if (modus !== "dikterer") continue;
@@ -1157,8 +1336,10 @@ const MAKS_OVERSKRIFT = 80;
 let fangst = null;   // { type: "tittel" | "overskrift" | "nyplan", ord: [], tid }
 function startFangst(type){
   if (fangst && fangst.ord.length) fullforFangst();
+  if (kartModus() && utkast.trim()) leggPunkt();     // det du sa før kommandoen blir et punkt først
   fangst = { type, ord: [], tid: Date.now() };
-  toast({ tittel:"Si navnet på planen …", overskrift:"Si overskriften …", nyplan:"Si navnet på den nye planen …" }[type]);
+  toast({ tittel:"Si navnet på planen …", overskrift:"Si overskriften …", nyplan:"Si navnet på den nye planen …",
+          grein:"Si navnet på greinen …", under:"Si hvilken grein …", ansvarlig:"Si hvem som er ansvarlig …", dato:"Si datoen …" }[type]);
 }
 function fangstTekst(ord){
   let t = "";
@@ -1178,6 +1359,17 @@ function fullforFangst(){
   if (!f) return;
   const tekst = fangstTekst(f.ord);
   if (!tekst) return;
+  if (f.type === "grein"){ nyGreinMedStemme(tekst, false); return; }
+  if (f.type === "under" || (f.type === "overskrift" && kartModus())){ nyGreinMedStemme(tekst, true); return; }
+  if (f.type === "ansvarlig" || f.type === "dato"){
+    const n = sistePunkt(); if (!n) return toast("Si et punkt først");
+    husk();
+    if (f.type === "ansvarlig") n.a = tekst.replace(/[.,]$/, "");
+    else n.d = tolkDato(tekst);
+    endret(); tegnAlt();
+    const melding = (f.type === "ansvarlig" ? "👤 " + n.a : "📅 " + n.d) + " på «" + korte(n.t, 30) + "»";
+    logg(melding); toast(melding); return;
+  }
   if (f.type === "nyplan"){ nyPlan(tekst); toast("Ny plan: " + tekst); }
   else if (f.type === "tittel") settTittel(tekst);
   else settInnOverskrift(tekst);
@@ -1222,7 +1414,17 @@ function utfor(id){
   if (id === "avslutt"){ settModus("av"); toast("⏹ Sluttet å lytte"); return; }
   if (id === "claude"){ settModus("av"); $("tilClaude").click(); return; }
   if (id === "hjelp"){ visHjelp(); return; }
-  if (id === "tittel" || id === "overskrift" || id === "nyplan"){ startFangst(id); return; }
+  if (FANGST_IDER.has(id)){ startFangst(id); return; }
+  if (id === "opp" || id === "midten"){
+    if (fangst && fangst.ord.length) fullforFangst();
+    if (kartModus() && utkast.trim()) leggPunkt();
+    const akt = aktivNode();
+    if (id === "midten" || !akt) settAktiv(null);
+    else { const f = finn(akt.id); settAktiv(f && f.forelder && f.forelder !== plan().rot ? f.forelder.id : null); }
+    const ny = aktivNode();
+    logg("🎤 " + (ny ? "Til «" + stiTil(ny) + "»" : "Til midten")); toast(ny ? "🎤 Under «" + korte(ny.t, 30) + "»" : "🎤 Fra midten");
+    return;
+  }
   if (fangst){
     // inne i en tittel/overskrift: noen tegn hører til den, resten avslutter den
     const tegn = { komma:",", sporsmal:"?" }[id];
@@ -1239,7 +1441,7 @@ function utfor(id){
     case "linje": nyLinje(); break;
     case "slettset": slettSiste(); break;
     case "slettord": slettOrd(); break;
-    case "angre": if (tekstAngre.length) settInnboks(tekstAngre.pop()); else toast("Ingenting å angre"); break;
+    case "angre": if (kartModus()) angre(); else if (tekstAngre.length) settInnboks(tekstAngre.pop()); else toast("Ingenting å angre"); break;
   }
   toast("✓ " + stor(navn));
 }
@@ -1296,16 +1498,18 @@ function lytt(){
 }
 function stoppLytting(){ skalLytte = false; if (gjen){ try { gjen.abort(); } catch(e){} gjen = null; } $("horertekst").textContent = "…"; }
 function settModus(m){
+  if (m !== "dikterer" && kartModus() && utkast.trim()) leggPunkt();
   modus = m;
-  $("mik").className = m;
+  $("mik").className = m; $("kartmik").className = m;
   $("miketikett").textContent = { av:"Start", dikterer:"Pause", pause:"Fortsett" }[m];
   if (m === "av"){ stoppLytting(); slippSkjerm(); if (fangst && fangst.ord.length) fullforFangst(); fangst = null; nyLinje(); }
   else {
     if (m === "dikterer"){ sistHort = Date.now(); linjeGjort = true; ventendeTekst = false; nyLinje(); }
     lytt(); holdSkjermVaken();
   }
-  oppdaterInnboksKnapper(); oppdaterRing();
+  oppdaterInnboksKnapper(); oppdaterRing(); oppdaterStatus(); tegnKart();
 }
+$("kartmik").onclick = () => $("mik").click();
 $("mik").onclick = () => {
   if (!SR) return visBanner(STOTTE_TEKST);
   if (!plan()) nyPlan("Ny plan");
@@ -1339,9 +1543,12 @@ setInterval(() => {
   // Pause i talen = nytt innspill på ny linje
   if (modus === "dikterer" && inn.nylinje && !linjeGjort && !ventendeTekst && Date.now() - sistTale > inn.nylinje * 1000){
     linjeGjort = true;
-    const t = hentInnboks().replace(/[ \t]+$/, "");
-    if (t && /[\p{L}\p{N})"»]$/u.test(t)) settInnboks(t + ".");
-    nyLinje();
+    if (kartModus()) leggPunkt();
+    else {
+      const t = hentInnboks().replace(/[ \t]+$/, "");
+      if (t && /[\p{L}\p{N})"»]$/u.test(t)) settInnboks(t + ".");
+      nyLinje();
+    }
   }
   if (modus === "dikterer" && inn.pause && Date.now() - sistHort > inn.pause * 1000){ settModus("av"); toast("Sluttet å lytte etter " + tidTekst(inn.pause) + " stillhet"); }
   oppdaterRing();
@@ -1374,12 +1581,29 @@ document.querySelector(".faner").addEventListener("click", e => { const b = e.ta
 // På bred skjerm vises innspill alltid til høyre; hopp bort fra fanen hvis den er skjult
 matchMedia("(min-width:1000px)").addEventListener("change", m => { if (m.matches && fane === "innspill") byttFane("kart"); else tilpass(); });
 
+function visModus(){
+  const rett = kartModus();
+  $("mRett").classList.toggle("valgt", rett); $("mFritt").classList.toggle("valgt", !rett);
+  $("logg").classList.toggle("skjult", !rett); $("innboks").classList.toggle("skjult", rett);
+  $("innspillhjelp").textContent = rett ? "Hver pause blir et punkt på kartet." : "Si alt som det faller deg inn. Rotete er helt greit.";
+  $("tilClaudeTekst").textContent = rett ? "Rydd med Claude" : "Kopier til Claude";
+  $("tilClaudeSmaa").textContent = rett ? "Retter, sorterer og foreslår" : "Innspill + planen + instruks";
+  tegnLogg(); oppdaterStatus(); tegnKart();
+}
+function velgModus(rett){
+  if (modus === "dikterer" && kartModus() && utkast.trim()) leggPunkt();
+  inn.rett = rett; lagreInn(); visModus();
+  if (!rett && $("innboks").value.trim()) toast("Det du sier nå, havner i innspillene til Claude");
+}
+$("mRett").onclick = () => velgModus(true);
+$("mFritt").onclick = () => velgModus(false);
+
 function tegnAlt(){ tegnKart(); if (fane === "oversikt") tegnOversikt(); }
 function visPlan(nyttKart){
   const p = plan();
   $("plannavn").value = p ? p.rot.t : "";
   $("innboks").value = p ? p.innboks : "";
-  valgtId = null; tekstAngre = [];
+  valgtId = null; tekstAngre = []; lagtTil = []; utkast = "";
   $("angre").disabled = !angreStabel.length;
   if (nyttKart) harTilpasset = false;
   tegnAlt(); oppdaterInnboksKnapper();
@@ -1457,8 +1681,8 @@ function visHjelp(){
     <h2>Slik bruker du Hjernesprut</h2>
     <ol class="steg">
       <li><b>Ny plan:</b> trykk ☰ og «+ Ny plan», eller si «Direktiv ny plan Julen» mens du dikterer.</li>
-      <li><b>Innspill:</b> trykk på mikrofonen og si alt du kommer på, i hvilken som helst rekkefølge. Hver pause gir en ny linje. Vil du styre hvor ting havner, si «sett overskrift Mat», og det du sier etterpå havner under Mat.</li>
-      <li><b>Kopier til Claude:</b> lim inn i Claude. Claude sorterer alt på riktig grein, med ansvarlig og dato.</li>
+      <li><b>Snakk inn på kartet</b> (🗺 Rett på kartet): trykk 🎤 og si «sett grein Loft». Alt du sier etterpå blir punkter under Loft, ett per pause. «Sett under Stue» går til en annen grein, «sett opp» og «sett midten» går tilbake, og «sett ansvarlig Kari» og «sett dato 22.12» gjelder siste punkt.</li>
+      <li><b>Rydd med Claude</b> når du tror du er ferdig: lim inn i Claude, som retter, sorterer og foreslår. Vil du heller snakke helt fritt og la Claude sortere alt, velg ✳ Fritt til Claude.</li>
       <li><b>Lim inn fra Claude:</b> kopier svaret og trykk knappen. Kartet og oversikten tegnes på nytt.</li>
       <li><b>Fortsett på PC:</b> trykk 💾 og «Lagre på Google Disk». Åpne fila i Hjernesprut på PC-en.</li>
     </ol>
@@ -1509,7 +1733,7 @@ matchMedia("(prefers-color-scheme: dark)").addEventListener("change", tegnKart);
 /* ---------- Oppstart ---------- */
 if (!planer.length){ const p = nyPlan(null, eksempelplan()); p.innboks = ""; lagre(true); }
 if (!plan()) aktivId = planer[0].id;
-visPlan(true); tegnPlanliste(); settModus("av");
+visPlan(true); tegnPlanliste(); settModus("av"); visModus();
 if (!SR) visBanner(STOTTE_TEKST);
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 window.addEventListener("pagehide", () => lagre(true));
