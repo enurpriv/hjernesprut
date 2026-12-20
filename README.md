@@ -1,7 +1,37 @@
 # Hjernesprut
 
-Planlegg med et rundt hjernekart, tale og hjelp fra Claude.
+Planlegg noe fra scratch som et **rundt hjernekart**, for eksempel julen. Det du skal planlegge står i midten, og greinene (mat, gaver, pynt, husstell …) vokser ut rundt. Hvert punkt kan ha **ansvarlig** og **dato**, og kan krysses av som ferdig.
 
 **Adresse:** https://enurpriv.github.io/hjernesprut/
 
-Selve appen kommer i første pull request.
+## Slik virker det
+1. **Innspill:** Trykk på mikrofonen og si alt du kommer på, rotete og i hvilken som helst rekkefølge. Talekoden er kopiert fra Diktafon (norsk bokmål, «Sett komma», «Direktiv pause» osv.). Hver pause gir en ny linje.
+2. **Kopier til Claude:** Appen kopierer en ferdig instruks, planen slik den er nå og de nye innspillene. Lim det inn i Claude.
+3. **Claude rydder:** Claude plasserer hvert innspill på riktig grein, finner ansvarlig (@Navn) og dato (dd.mm), og svarer med hele planen som en innrykket liste.
+4. **Lim inn fra Claude:** Appen tegner hjernekartet og prosjektoversikten på nytt. Angre finnes hvis noe ble feil.
+
+Du kan også endre alt direkte i kartet: trykk på et punkt for å endre tekst, ansvarlig, dato, ferdig, flytte, legge til underpunkter eller slette.
+
+## Visninger
+- **Kart:** rundt hjernekart med fargede greiner, zoom og dra, brett sammen greiner, lagre som bilde.
+- **Oversikt:** prosjektoversikt laget av samme innhold. Sorter som i kartet, etter dato eller etter ansvarlig, filtrer på person, fremdrift per grein. Datoer som nærmer seg eller er passert får farge.
+- **Innspill:** tale til tekst. På PC og Fold åpen vises den alltid til høyre.
+
+## Lagring
+Planene lagres i nettleseren. For å fortsette på en annen maskin: trykk 💾 → «Lagre på Google Disk» (på mobil velger du Disk i delemenyen), og på PC: 💾 → «Åpne fil». Fila er vanlig tekst i samme format som Claude bruker:
+
+```
+Julen
+  Julaftenmat
+    Ribbe @Kari 23.12
+    Surkål ✓
+```
+
+## Filer
+- `index.html` – hele appen
+- `manifest.json`, `sw.js`, `icon-192.png`, `icon-512.png` – gjør at den kan installeres som app
+
+## Status
+Laget 20.12.2026. Første versjon, klar for testing.
+
+**Senere muligheter (ikke bestilt):** automatisk lagring og henting fra Google Disk (krever Google-innlogging), datoer inn i Google Kalender, dra punkter med fingeren for å flytte dem.
