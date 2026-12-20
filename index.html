@@ -1455,7 +1455,7 @@ function lytt(){
   const g = new SR();
   g.lang = "nb-NO"; g.continuous = true; g.interimResults = true; g.maxAlternatives = 1;
   behandlet = new Set(); sisteFerdigRa = "";
-  g.onstart = () => { feilPaRad = 0; };
+  g.onstart = () => { feilPaRad = 0; if ($("banner").textContent.includes("mikrofonen")) $("banner").classList.add("skjult"); };
   g.onspeechstart = () => { sistHort = Date.now(); };
   g.onresult = e => {
     const na = Date.now(); sistHort = na;
@@ -1482,6 +1482,7 @@ function lytt(){
   g.onerror = e => {
     if (e.error === "no-speech" || e.error === "aborted") return;
     if (e.error === "not-allowed" || e.error === "service-not-allowed"){
+      if (document.hidden) return;   // nektet fordi appen ligger i bakgrunnen, ikke fordi mikrofonen er sperret
       skalLytte = false; settModus("av");
       visBanner("Appen fikk ikke bruke mikrofonen. Trykk på hengelåsen ved adressefeltet og tillat mikrofon, og prøv igjen.");
       return;
@@ -1491,7 +1492,8 @@ function lytt(){
   };
   g.onend = () => {
     gjen = null; ventendeTekst = false;
-    if (skalLytte){ const vent = feilPaRad ? Math.min(8000, 400 * 2 ** feilPaRad) : 150; setTimeout(() => { if (skalLytte && !gjen) lytt(); }, vent); }
+    // Ikke start på nytt mens appen ligger i bakgrunnen, så andre apper (f.eks. Diktafon) får bruke mikrofonen
+    if (skalLytte && !document.hidden){ const vent = feilPaRad ? Math.min(8000, 400 * 2 ** feilPaRad) : 150; setTimeout(() => { if (skalLytte && !gjen) lytt(); }, vent); }
   };
   gjen = g;
   try { g.start(); } catch(e){ gjen = null; setTimeout(() => skalLytte && lytt(), 500); }
@@ -1561,7 +1563,11 @@ async function holdSkjermVaken(){
 function slippSkjerm(){ if (skjermLas){ skjermLas.release(); skjermLas = null; } }
 document.addEventListener("visibilitychange", () => {
   if (document.visibilityState === "visible" && modus !== "av"){ holdSkjermVaken(); if (!gjen) lytt(); }
-  if (document.visibilityState === "hidden") lagre(true);
+  if (document.visibilityState === "hidden"){
+    lagre(true);
+    // Slipp mikrofonen når appen går i bakgrunnen. Den lytter igjen når du kommer tilbake.
+    if (gjen){ try { gjen.abort(); } catch(e){} gjen = null; }
+  }
 });
 
 /* =====================================================================
