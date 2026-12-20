@@ -178,7 +178,11 @@ code{background:var(--flate2);border:1px solid var(--linje);border-radius:6px;pa
   font-size:.9rem;box-shadow:0 8px 24px rgba(0,0,0,.3);opacity:0;transition:.25s;z-index:30;pointer-events:none;max-width:92vw;text-align:center}
 #toast.vis{opacity:1;transform:translateX(-50%) translateY(0)}
 .stripe{position:fixed;left:50%;bottom:max(16px,env(safe-area-inset-bottom));transform:translateX(-50%);z-index:25;display:flex;align-items:center;gap:8px;background:#1c1530;color:#fff;border-radius:14px;padding:8px 8px 8px 14px;font-size:.9rem;box-shadow:var(--skygge);max-width:94vw;animation:inn .2s}
-.stripe button{border:0;border-radius:10px;padding:7px 12px;background:var(--lilla);color:#fff;font-weight:600;white-space:nowrap}
+.stripe{flex-wrap:wrap}
+#stripetekst{flex:1 1 160px}
+#stripeknapper{display:flex;gap:6px;flex-wrap:wrap}
+.stripe button{border:0;border-radius:10px;padding:7px 12px;background:rgba(255,255,255,.16);color:#fff;font-weight:600;white-space:nowrap}
+.stripe button:first-child{background:var(--lilla)}
 .banner{background:#fff3d6;color:#6b4a00;padding:8px 14px;font-size:.88rem;border-bottom:1px solid #f0d58f}
 @media(max-width:560px){header h1{display:none}}
 </style>
@@ -279,7 +283,7 @@ code{background:var(--flate2);border:1px solid var(--linje);border-radius:6px;pa
 <div class="skjerm skjult" id="skjerm"></div>
 
 <div class="bakgrunn skjult" id="panelbg"><div class="panel" id="panel"></div></div>
-<div class="stripe skjult" id="stripe"><span id="stripetekst"></span><button id="stripeknapp"></button></div>
+<div class="stripe skjult" id="stripe"><span id="stripetekst"></span><span id="stripeknapper"></span></div>
 <div id="toast"></div>
 <input type="file" id="filvelger" accept=".txt,text/plain" class="skjult">
 
@@ -879,8 +883,9 @@ Gjør dette:
 2. Rett skrivefeil fra talegjenkjenningen, og gjør punktene korte og tydelige.
 3. Slå sammen det som er likt. Ikke fjern noe som allerede står i planen, med mindre innspillene sier det.
 4. Ansvarlig skrives med @ foran navnet, ett ord, for eksempel @Kari. Dato skrives som dd.mm, for eksempel 22.12, eventuelt med klokkeslett, for eksempel 24.12 16:00.
-5. Behold ✓ bak punkter som er ferdige, og sett ✓ hvis innspillene sier at noe er gjort.${inn.forslag ? `
-6. Hvis du ser viktige ting jeg har glemt, legg dem under en egen hovedgrein som heter «Forslag fra Claude».` : ""}
+5. Behold ✓ bak punkter som er ferdige, og sett ✓ hvis innspillene sier at noe er gjort.
+6. En innspill-linje som starter med ▸ er en overskrift jeg har sagt. Innspillene under den hører til greinen med det navnet. Bruk den greinen hvis den finnes, ellers lag den.${inn.forslag ? `
+7. Hvis du ser viktige ting jeg har glemt, legg dem under en egen hovedgrein som heter «Forslag fra Claude».` : ""}
 
 Svar med HELE den oppdaterte planen i én kodeblokk, i nøyaktig samme format, med «${navn}» alene på første linje. Etter kodeblokken kan du skrive korte kommentarer eller spørsmål til meg på norsk.
 
@@ -1039,6 +1044,10 @@ const KOMMANDOER = [
   { id:"fortsett", vis:"fortsett",       ord:["fortsett","fortsette","start"],   hva:"Fortsetter etter pause" },
   { id:"avslutt",  vis:"avslutt",        ord:["avslutt","avslutte","stopp"],     hva:"Slutter å lytte" },
   { id:"claude",   vis:"send til Claude",ord:["send til claude","til claude","send"], hva:"Stopper og kopierer alt til Claude" },
+  { id:"nyplan",   vis:"ny plan …",      ord:["ny plan","nytt prosjekt"],         hva:"Starter en ny plan. Det du sier etter (fram til pause) blir navnet, f.eks. «Direktiv ny plan Hytteturen»" },
+  { gruppe:"Tittel og overskrift (si «Sett» eller «Direktiv» først)" },
+  { id:"tittel",   vis:"tittel …",       ord:["tittel","navn"],                   hva:"Det du sier etter (fram til pause) blir navnet på planen, i midten av kartet" },
+  { id:"overskrift", vis:"overskrift …", ord:["overskrift","mellomoverskrift","grein","gren"], hva:"Det du sier etter blir en overskrift i innspillene. Det du sier etterpå havner under greinen med det navnet" },
   { gruppe:"Tegn (si «Sett» først)", tegn:true },
   { id:"punktum",  vis:"punktum",        ord:["punktum","."],                    hva:"Setter punktum" },
   { id:"komma",    vis:"komma",          ord:["komma",","],                      hva:"Setter komma" },
@@ -1053,7 +1062,7 @@ const KOMMANDOER = [
 const FRASER = [];
 for (const k of KOMMANDOER) if (k.id) for (const o of k.ord) FRASER.push({ id:k.id, ord:o.split(" ") });
 FRASER.sort((a, b) => b.ord.length - a.ord.length);
-const TEGN_IDER = new Set(["punktum","komma","sporsmal","linje"]);
+const TEGN_IDER = new Set(["punktum","komma","sporsmal","linje","tittel","overskrift"]);
 const rens = w => w.toLocaleLowerCase("nb-NO").replace(/[«»"'()]/g, "");
 const erTegn = w => /^[.,!?:;]$/.test(w);
 const ordliste = tekst => tekst.match(/[^\s.,!?:;]+|[.,!?:;]/g) || [];
@@ -1135,9 +1144,76 @@ function behandle(tekst){
       const k = finnKommando(ordene, j);
       if (k && TEGN_IDER.has(k.id)){ utfor(k.id); i = j + k.lengde - 1; continue; }
     }
+    if (fangst){ fangst.ord.push(w); continue; }  // ord til tittel/overskrift/ny plan
     if (modus !== "dikterer") continue;
     if (erTegn(w)) leggTilTegn(w); else { leggTilOrd(w, forste); forste = false; }
   }
+  // Tittel/overskrift slutter ved pause (slutten av denne biten), hvis noe er sagt
+  if (fangst && fangst.ord.length) fullforFangst();
+}
+
+/* ---------- Tittel, overskrift og ny plan med stemmen (fra Diktafon) ---------- */
+const MAKS_OVERSKRIFT = 80;
+let fangst = null;   // { type: "tittel" | "overskrift" | "nyplan", ord: [], tid }
+function startFangst(type){
+  if (fangst && fangst.ord.length) fullforFangst();
+  fangst = { type, ord: [], tid: Date.now() };
+  toast({ tittel:"Si navnet på planen …", overskrift:"Si overskriften …", nyplan:"Si navnet på den nye planen …" }[type]);
+}
+function fangstTekst(ord){
+  let t = "";
+  for (const w of ord){ if (erTegn(w)) t = t.replace(/\s+$/, "") + w; else t += (t ? " " : "") + w; }
+  return stor(t.replace(/[.\s]+$/, "").trim());
+}
+// Del en lang tekst: første del (helst hele setninger, ellers hele ord) innenfor grensen
+function delOpp(t){
+  let kutt = -1;
+  const setn = /[.!?](\s|$)/g; let m;
+  while ((m = setn.exec(t)) && m.index < MAKS_OVERSKRIFT) kutt = m.index + 1;
+  if (kutt < 10){ kutt = t.lastIndexOf(" ", MAKS_OVERSKRIFT); if (kutt < 1) kutt = MAKS_OVERSKRIFT; }
+  return [t.slice(0, kutt).replace(/[.\s]+$/, "").trim(), stor(t.slice(kutt).trim())];
+}
+function fullforFangst(){
+  const f = fangst; fangst = null;
+  if (!f) return;
+  const tekst = fangstTekst(f.ord);
+  if (!tekst) return;
+  if (f.type === "nyplan"){ nyPlan(tekst); toast("Ny plan: " + tekst); }
+  else if (f.type === "tittel") settTittel(tekst);
+  else settInnOverskrift(tekst);
+  const type = f.type === "nyplan" ? "tittel" : f.type;
+  if (tekst.length > MAKS_OVERSKRIFT){
+    const [forsteDel, rest] = delOpp(tekst);
+    visStripe((type === "tittel" ? "Navnet er langt" : "Overskriften er lang") + " (" + tekst.length + " tegn)",
+      "Forkort", () => byttOverskrift(type, tekst, forsteDel, ""),
+      "Flytt resten til innspillene", () => byttOverskrift(type, tekst, forsteDel, rest),
+      "Behold", () => {}, 20000);
+  } else if (f.type !== "nyplan") toast((type === "tittel" ? "Navn: " : "Overskrift: ") + tekst);
+}
+function settTittel(t){
+  const p = plan() || nyPlan(t);
+  husk(); p.rot.t = t; endret();
+  $("plannavn").value = t; tegnKart(); tegnPlanliste();
+}
+function settInnOverskrift(t){
+  const x = hentInnboks().replace(/\s+$/, "");
+  settInnboks((x ? x + "\n" : "") + "▸ " + t + "\n");
+}
+// Forkort eller flytt resten av et for langt navn / en for lang overskrift
+function byttOverskrift(type, lang, kort, rest){
+  if (!plan()) return;
+  if (type === "tittel"){
+    settTittel(kort);
+    if (rest){ const x = hentInnboks(); settInnboks(rest + (x.trim() ? "\n" + x.replace(/^\s+/, "") : "\n")); }
+  } else {
+    const d = hentInnboks(), gammel = "▸ " + lang;
+    const i = d.lastIndexOf(gammel);
+    if (i < 0) return;
+    let etter = d.slice(i + gammel.length);
+    if (rest) etter = "\n" + rest + etter;
+    settInnboks(d.slice(0, i) + "▸ " + kort + etter);
+  }
+  toast(rest ? "Resten er flyttet til innspillene" : "Forkortet");
 }
 function utfor(id){
   const navn = (KOMMANDOER.find(k => k.id === id) || {}).vis;
@@ -1146,6 +1222,14 @@ function utfor(id){
   if (id === "avslutt"){ settModus("av"); toast("⏹ Sluttet å lytte"); return; }
   if (id === "claude"){ settModus("av"); $("tilClaude").click(); return; }
   if (id === "hjelp"){ visHjelp(); return; }
+  if (id === "tittel" || id === "overskrift" || id === "nyplan"){ startFangst(id); return; }
+  if (fangst){
+    // inne i en tittel/overskrift: noen tegn hører til den, resten avslutter den
+    const tegn = { komma:",", sporsmal:"?" }[id];
+    if (tegn){ fangst.ord.push(tegn); return; }
+    fullforFangst();
+    if (id === "punktum" || id === "linje") return;
+  }
   if (id === "pause"){ if (modus === "dikterer"){ settModus("pause"); toast("⏸ Pause – si «" + inn.nokkel + " fortsett»"); } return; }
   if (modus !== "dikterer") return;
   switch (id){
@@ -1215,7 +1299,7 @@ function settModus(m){
   modus = m;
   $("mik").className = m;
   $("miketikett").textContent = { av:"Start", dikterer:"Pause", pause:"Fortsett" }[m];
-  if (m === "av"){ stoppLytting(); slippSkjerm(); nyLinje(); }
+  if (m === "av"){ stoppLytting(); slippSkjerm(); if (fangst && fangst.ord.length) fullforFangst(); fangst = null; nyLinje(); }
   else {
     if (m === "dikterer"){ sistHort = Date.now(); linjeGjort = true; ventendeTekst = false; nyLinje(); }
     lytt(); holdSkjermVaken();
@@ -1251,6 +1335,7 @@ function oppdaterRing(){
   }
 }
 setInterval(() => {
+  if (fangst && !fangst.ord.length && Date.now() - fangst.tid > 15000) fangst = null;
   // Pause i talen = nytt innspill på ny linje
   if (modus === "dikterer" && inn.nylinje && !linjeGjort && !ventendeTekst && Date.now() - sistTale > inn.nylinje * 1000){
     linjeGjort = true;
@@ -1371,8 +1456,8 @@ function visHjelp(){
     <button class="lukk" data-lukk>Lukk</button>
     <h2>Slik bruker du Hjernesprut</h2>
     <ol class="steg">
-      <li><b>Ny plan:</b> trykk ☰ og «+ Ny plan», og gi den et navn, for eksempel Julen.</li>
-      <li><b>Innspill:</b> trykk på mikrofonen og si alt du kommer på, i hvilken som helst rekkefølge. Hver pause gir en ny linje.</li>
+      <li><b>Ny plan:</b> trykk ☰ og «+ Ny plan», eller si «Direktiv ny plan Julen» mens du dikterer.</li>
+      <li><b>Innspill:</b> trykk på mikrofonen og si alt du kommer på, i hvilken som helst rekkefølge. Hver pause gir en ny linje. Vil du styre hvor ting havner, si «sett overskrift Mat», og det du sier etterpå havner under Mat.</li>
       <li><b>Kopier til Claude:</b> lim inn i Claude. Claude sorterer alt på riktig grein, med ansvarlig og dato.</li>
       <li><b>Lim inn fra Claude:</b> kopier svaret og trykk knappen. Kartet og oversikten tegnes på nytt.</li>
       <li><b>Fortsett på PC:</b> trykk 💾 og «Lagre på Google Disk». Åpne fila i Hjernesprut på PC-en.</li>
@@ -1402,11 +1487,19 @@ $("innstknapp").onclick = visHjelp;
 let toastTimer;
 function toast(t){ const el = $("toast"); el.textContent = t; el.classList.add("vis"); clearTimeout(toastTimer); toastTimer = setTimeout(() => el.classList.remove("vis"), 2400); }
 let stripeTimer;
-function visStripe(tekst, knapp, gjor){
-  $("stripetekst").textContent = tekst; $("stripeknapp").textContent = knapp;
-  $("stripeknapp").onclick = () => { skjulStripe(); gjor(); };
+// visStripe(tekst, knapp, gjør, [knapp2, gjør2, …], [millisekunder])
+function visStripe(tekst, ...valg){
+  const ms = typeof valg[valg.length - 1] === "number" ? valg.pop() : 9000;
+  $("stripetekst").textContent = tekst;
+  const el = $("stripeknapper"); el.innerHTML = "";
+  for (let i = 0; i + 1 < valg.length; i += 2){
+    const b = document.createElement("button"); b.textContent = valg[i];
+    const gjor = valg[i + 1];
+    b.onclick = () => { skjulStripe(); gjor(); };
+    el.append(b);
+  }
   $("stripe").classList.remove("skjult");
-  clearTimeout(stripeTimer); stripeTimer = setTimeout(skjulStripe, 9000);
+  clearTimeout(stripeTimer); stripeTimer = setTimeout(skjulStripe, ms);
 }
 function skjulStripe(){ $("stripe").classList.add("skjult"); }
 function visBanner(t){ const b = $("banner"); b.textContent = t; b.classList.remove("skjult"); }

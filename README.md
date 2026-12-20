@@ -5,7 +5,7 @@ Planlegg noe fra scratch som et **rundt hjernekart**, for eksempel julen. Det du
 **Adresse:** https://enurpriv.github.io/hjernesprut/
 
 ## Slik virker det
-1. **Innspill:** Trykk på mikrofonen og si alt du kommer på, rotete og i hvilken som helst rekkefølge. Talekoden er kopiert fra Diktafon (norsk bokmål, «Sett komma», «Direktiv pause» osv.). Hver pause gir en ny linje.
+1. **Innspill:** Trykk på mikrofonen og si alt du kommer på, rotete og i hvilken som helst rekkefølge. Talekoden er kopiert fra Diktafon (norsk bokmål, «Sett komma», «Direktiv pause» osv.). Hver pause gir en ny linje. «Sett overskrift Mat» styrer at det du sier etterpå havner under greinen Mat. «Direktiv tittel …» gir planen nytt navn, og «Direktiv ny plan Hytteturen» starter en ny plan. Er et navn eller en overskrift over 80 tegn, kan du velge Forkort, Flytt resten til innspillene eller Behold.
 2. **Kopier til Claude:** Appen kopierer en ferdig instruks, planen slik den er nå og de nye innspillene. Lim det inn i Claude.
 3. **Claude rydder:** Claude plasserer hvert innspill på riktig grein, finner ansvarlig (@Navn) og dato (dd.mm), og svarer med hele planen som en innrykket liste.
 4. **Lim inn fra Claude:** Appen tegner hjernekartet og prosjektoversikten på nytt. Angre finnes hvis noe ble feil.
