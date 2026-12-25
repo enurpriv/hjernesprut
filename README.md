@@ -3,18 +3,26 @@
 Planlegg noe fra scratch som et **rundt hjernekart**, for eksempel julen. Det du skal planlegge står i midten, og greinene (mat, gaver, pynt, husstell …) vokser ut rundt. Hvert punkt kan ha **ansvarlig** og **dato**, og kan krysses av som ferdig.
 
 **Adresse:** https://enurpriv.github.io/hjernesprut/
+**Delekopi (for andre):** https://hjernesprut.enurr.workers.dev, oppdateres automatisk fra GitHub
+**Versjon:** 1.0 (står nederst i «?»-vinduet)
 
 ## Slik virker det
 **Rett på kartet (standard):** trykk 🎤 og bygg kartet med stemmen mens du ser det vokse. «Sett grein Loft» lager en grein fra midten og gjør den aktiv (den får en lysende ring). Alt du sier etterpå blir punkter under den, ett per pause. «Sett under Stue» går til en grein du har (den som ligner mest), eller lager den. «Sett opp» og «sett midten» går tilbake. «Sett ansvarlig Kari» og «sett dato 22. desember» gjelder punktet du sa sist. «Direktiv slett siste» fjerner siste punkt. Trykk **Rydd med Claude** når du tror du er ferdig, lim svaret tilbake og fortsett.
 
 **Fritt til Claude:** snakk helt fritt, og la Claude sortere alt:
 
-1. **Innspill:** Trykk på mikrofonen og si alt du kommer på, rotete og i hvilken som helst rekkefølge. Talekoden er kopiert fra Diktafon (norsk bokmål, «Sett komma», «Direktiv pause» osv.). Hver pause gir en ny linje. «Sett overskrift Mat» styrer at det du sier etterpå havner under greinen Mat. «Direktiv tittel …» gir planen nytt navn, og «Direktiv ny plan Hytteturen» starter en ny plan. Er et navn eller en overskrift over 80 tegn, kan du velge Forkort, Flytt resten til innspillene eller Behold.
+1. **Innspill:** Trykk på mikrofonen og si alt du kommer på, rotete og i hvilken som helst rekkefølge. Talekoden er kopiert fra Diktafon («Sett komma», «Direktiv pause» osv.). Hver pause gir en ny linje. «Sett overskrift Mat» styrer at det du sier etterpå havner under greinen Mat. «Direktiv tittel …» gir planen nytt navn, og «Direktiv ny plan Hytteturen» starter en ny plan. Er et navn eller en overskrift over 80 tegn, kan du velge Forkort, Flytt resten til innspillene eller Behold.
 2. **Kopier til Claude:** Appen kopierer en ferdig instruks, planen slik den er nå og de nye innspillene. Lim det inn i Claude.
 3. **Claude rydder:** Claude plasserer hvert innspill på riktig grein, finner ansvarlig (@Navn) og dato (dd.mm), og svarer med hele planen som en innrykket liste.
 4. **Lim inn fra Claude:** Appen tegner hjernekartet og prosjektoversikten på nytt. Angre finnes hvis noe ble feil.
 
 Du kan også endre alt direkte i kartet: trykk på et punkt for å endre tekst, ansvarlig, dato, ferdig, flytte, legge til underpunkter eller slette.
+
+## Språk
+Du kan snakke **norsk, svensk eller dansk**, som i Diktafon. Trykk på flagget ved navnet på planen. Hver plan husker sitt språk, og nye planer får det du valgte sist. Svenske og danske kommandoer: «sätt gren …», «sätt ansvarig …», «sätt datum …», «Direktiv radera sista» / «sæt gren …», «sæt ansvarlig …», «sæt dato …», «Direktiv slet sidste». De norske kommandoene virker alltid. Claude får beskjed om å skrive planen på samme språk. Skjermtekstene er på norsk.
+
+## Hjelp
+Den gule **?**-knappen øverst til høyre åpner hjelpen i faner: Kom i gang, Kartet, Snakke inn, Claude, Språk, Lagre, Tips og feil. Nederst står «Et Enur-program · versjon 1.0». Tannhjulet har innstillingene, og listeknappen viser alle talekommandoene (med knapper for norsk, svensk og dansk).
 
 ## Visninger
 - **Kart:** rundt hjernekart med fargede greiner, zoom og dra, brett sammen greiner, lagre som bilde.
@@ -34,8 +42,9 @@ Julen
 ## Filer
 - `index.html` – hele appen
 - `manifest.json`, `sw.js`, `icon-192.png`, `icon-512.png` – gjør at den kan installeres som app
+- `.github/workflows/del-cloudflare.yml` – lager en ren delekopi (uten README og uten spor av GitHub) og legger den ut på Cloudflare hver gang appen endres
 
 ## Status
-Laget 20.12.2026. Første versjon, klar for testing.
+Laget 20.12.2026. Versjon 1.0 (25.12.2026): standardpakken (versjonsnummer, gul «?»-hjelp med signatur, ingen spor av GitHub eller navn), svensk og dansk, og automatisk delekopi på Cloudflare.
 
 **Senere muligheter (ikke bestilt):** automatisk lagring og henting fra Google Disk (krever Google-innlogging), datoer inn i Google Kalender, dra punkter med fingeren for å flytte dem.
