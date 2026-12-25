@@ -202,6 +202,33 @@ code{background:var(--flate2);border:1px solid var(--linje);border-radius:6px;pa
 .stripe button:first-child{background:var(--lilla)}
 .banner{background:#fff3d6;color:#6b4a00;padding:8px 14px;font-size:.88rem;border-bottom:1px solid #f0d58f}
 @media(max-width:560px){header h1{display:none}}
+.hjelpknapp{width:38px;height:38px;border-radius:50%;border:0;background:var(--gul);color:#1b1300;font:800 1.25rem/1 system-ui,sans-serif;display:grid;place-items:center;flex:none;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+.hjelpknapp:active{filter:brightness(.92)}
+.sprakknapp{flex:none;border:0;background:rgba(255,255,255,.14);border-radius:10px;padding:6px 8px;font-size:.8rem;font-weight:700;color:#fff;display:flex;align-items:center;gap:5px}
+.sprakvalg{display:grid;gap:8px;margin-top:10px}
+.sprakvalg button{display:flex;align-items:center;gap:12px;border:1px solid var(--linje);background:var(--flate2);border-radius:14px;padding:12px 14px;font:inherit;font-weight:600;text-align:left;color:var(--tekst)}
+.sprakvalg button.valgt{border-color:var(--lilla);box-shadow:0 0 0 2px var(--lilla) inset}
+.sprakvalg .flagg svg{height:22px;width:auto}
+.sprakvalg small{display:block;font-weight:400;color:var(--tekst2);font-size:.82rem}
+.flagg svg,svg.flagg{display:inline-block;vertical-align:-2px;height:.95em;width:auto;border-radius:2px;box-shadow:0 0 0 1px rgba(0,0,0,.12)}
+.komsprak{display:flex;gap:6px;margin:8px 0 4px;flex-wrap:wrap}
+.komsprak button{display:flex;align-items:center;gap:6px;border:1px solid var(--linje);background:var(--flate2);border-radius:20px;padding:6px 12px;font-weight:600;font-size:.88rem;color:var(--tekst)}
+.komsprak button.valgt{background:var(--lilla);border-color:var(--lilla);color:#fff}
+.hfaner{display:flex;gap:6px;overflow-x:auto;margin:10px 0 12px;padding-bottom:2px}
+.hfaner button{flex:none;border:1px solid var(--linje);background:var(--flate2);border-radius:20px;padding:7px 13px;font-weight:600;font-size:.88rem;color:var(--tekst)}
+.hfaner button.valgt{background:var(--lilla);border-color:var(--lilla);color:#fff}
+.hfane h3{font-size:1rem;margin:14px 0 4px}
+.hfane p,.hfane li{font-size:.93rem;line-height:1.5}
+.hfane ul,.hfane ol{padding-left:20px;margin:6px 0}
+.sig{margin:18px 0 0;padding-top:10px;border-top:1px solid var(--linje);text-align:right;font-weight:600;color:var(--tekst2);font-size:.9rem;letter-spacing:.02em}
+@media(max-width:440px){
+  header{gap:5px;padding-left:8px;padding-right:8px}
+  header .logo{display:none}
+  header .ikonknapp{width:36px;height:36px}
+  .hjelpknapp{width:34px;height:34px}
+  .sprakknapp{padding:6px 6px}
+  .sprakknapp .kort{display:none}
+}
 </style>
 </head>
 <body>
@@ -213,6 +240,7 @@ code{background:var(--flate2);border:1px solid var(--linje);border-radius:6px;pa
   <div class="logo"></div>
   <h1>Hjernesprut</h1>
   <input id="plannavn" aria-label="Navn på planen" placeholder="Navn på planen">
+  <button class="sprakknapp" id="sprakknapp" title="Språk" aria-label="Språk"></button>
   <div class="rom"></div>
   <button class="ikonknapp" id="lagreknapp" title="Lagre eller åpne fil" aria-label="Lagre eller åpne fil">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8M7 3v5h8"/></svg>
@@ -220,9 +248,10 @@ code{background:var(--flate2);border:1px solid var(--linje);border-radius:6px;pa
   <button class="ikonknapp" id="komknapp" title="Talekommandoer" aria-label="Talekommandoer">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="3.5" cy="6" r="1"/><circle cx="3.5" cy="12" r="1"/><circle cx="3.5" cy="18" r="1"/></svg>
   </button>
-  <button class="ikonknapp" id="innstknapp" title="Hjelp og innstillinger" aria-label="Hjelp og innstillinger">
-    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/></svg>
+  <button class="ikonknapp" id="innstknapp" title="Innstillinger" aria-label="Innstillinger">
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>
   </button>
+  <button class="hjelpknapp" id="omknapp" title="Hjelp og informasjon" aria-label="Hjelp og informasjon">?</button>
 </header>
 <div class="banner skjult" id="banner"></div>
 
@@ -334,10 +363,27 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", 
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 const erAndroid = /Android/i.test(navigator.userAgent);
 
+const VERSJON = "1.0";
+
 /* ---------- Innstillinger ---------- */
 const STD = { nokkel:"Direktiv", tegnord:"Sett", nylinje:3, pause:120, vaken:true, forslag:true };
 let inn = Object.assign({}, STD, JSON.parse(localStorage.getItem("hjernesprut-inn") || "{}"));
 const lagreInn = () => localStorage.setItem("hjernesprut-inn", JSON.stringify(inn));
+
+/* ---------- Språk (som i Diktafon: hver plan husker sitt språk) ---------- */
+const SPRAK = {
+  nb: { kode:"nb-NO", navn:"Norsk",  kort:"NO", tegn:["sett","set","sette"], inn:["inn"], og:"og" },
+  sv: { kode:"sv-SE", navn:"Svensk", kort:"SV", tegn:["sätt","sätta","sett","set"], inn:["in"], og:"och" },
+  da: { kode:"da-DK", navn:"Dansk",  kort:"DA", tegn:["sæt","sætte","set"], inn:["ind"], og:"og" },
+};
+// Flagg tegnet selv (Windows viser ikke flagg-emojier)
+const FLAGG = {
+  nb: '<svg class="flagg" viewBox="0 0 22 16" aria-hidden="true"><rect width="22" height="16" fill="#ba0c2f"/><path d="M6 0h4v16H6zM0 6h22v4H0z" fill="#fff"/><path d="M7 0h2v16H7zM0 7h22v2H0z" fill="#00205b"/></svg>',
+  sv: '<svg class="flagg" viewBox="0 0 16 10" aria-hidden="true"><rect width="16" height="10" fill="#006aa7"/><path d="M5 0h2v10H5zM0 4h16v2H0z" fill="#fecc00"/></svg>',
+  da: '<svg class="flagg" viewBox="0 0 37 28" aria-hidden="true"><rect width="37" height="28" fill="#c8102e"/><path d="M12 0h4v28h-4zM0 12h37v4H0z" fill="#fff"/></svg>',
+};
+const sprakFor = p => SPRAK[p && p.lang] ? p.lang : (SPRAK[inn.sprak] ? inn.sprak : "nb");
+const naSprak = () => sprakFor(typeof plan === "function" ? plan() : null);
 
 /* =====================================================================
    PLANER
@@ -369,7 +415,7 @@ function eksempelplan(){
     Medisterkaker
     Riskrem til dessert
   Første juledag
-    Pinnekjøtt @Rune 24.12
+    Pinnekjøtt @Per 24.12
     Kålrabistappe
   Gaver
     Liste over hvem som skal ha
@@ -388,7 +434,7 @@ function eksempelplan(){
   return lesTekst(tekst).rot;
 }
 function nyPlan(navn, rot){
-  const p = { id:"p" + Date.now(), rot: rot || nyNode(navn || "Ny plan"), innboks:"", endret:Date.now() };
+  const p = { id:"p" + Date.now(), lang: sprakFor(null), rot: rot || nyNode(navn || "Ny plan"), innboks:"", endret:Date.now() };
   planer.unshift(p); aktivId = p.id; angreStabel = [];
   lagre(true); visPlan(true); tegnPlanliste();
   return p;
@@ -484,7 +530,7 @@ function lesTekst(tekst){
   return { rot, innboks };
 }
 function linje(n){
-  return [n.t, n.a ? n.a.split(/\s+og\s+/).map(x => "@" + x.replace(/\s+/g, "")).join(" ") : "", n.d, n.f ? "✓" : ""].filter(Boolean).join(" ");
+  return [n.t, n.a ? n.a.split(/\s+(?:og|och)\s+/).map(x => "@" + x.replace(/\s+/g, "")).join(" ") : "", n.d, n.f ? "✓" : ""].filter(Boolean).join(" ");
 }
 function skrivTekst(rot){
   const ut = [];
@@ -856,14 +902,14 @@ function tegnOversikt(){
   let liste = oppgaver(p.rot);
   // Personer
   const pers = new Map();
-  for (const o of liste) if (o.n.a) for (const navn of o.n.a.split(/\s+og\s+/)){ const k = navn.toLocaleLowerCase("nb-NO"); const v = pers.get(k) || { navn, tall:0 }; if (!o.n.f) v.tall++; pers.set(k, v); }
+  for (const o of liste) if (o.n.a) for (const navn of o.n.a.split(/\s+(?:og|och)\s+/)){ const k = navn.toLocaleLowerCase("nb-NO"); const v = pers.get(k) || { navn, tall:0 }; if (!o.n.f) v.tall++; pers.set(k, v); }
   const utenTall = liste.filter(o => !o.n.a && !o.n.f && !o.n.barn.length).length;
   $("personer").innerHTML = [`<button class="person ${ovPerson ? "" : "valgt"}" data-p="">Alle</button>`,
     ...[...pers.values()].sort((a, b) => a.navn.localeCompare(b.navn, "nb")).map(v => `<button class="person ${ovPerson === v.navn.toLocaleLowerCase("nb-NO") ? "valgt" : ""}" data-p="${esc(v.navn.toLocaleLowerCase("nb-NO"))}">👤 ${esc(v.navn)} · ${v.tall}</button>`),
     `<button class="person ${ovPerson === "-" ? "valgt" : ""}" data-p="-">Uten ansvarlig · ${utenTall}</button>`].join("");
   // Filtrer
   if (ovPerson === "-") liste = liste.filter(o => !o.n.a && !o.n.barn.length);
-  else if (ovPerson) liste = liste.filter(o => o.n.a.toLocaleLowerCase("nb-NO").split(/\s+og\s+/).includes(ovPerson));
+  else if (ovPerson) liste = liste.filter(o => o.n.a.toLocaleLowerCase("nb-NO").split(/\s+(?:og|och)\s+/).includes(ovPerson));
   if (!$("visFerdige").checked) liste = liste.filter(o => !o.n.f);
   if ($("bareDato").checked) liste = liste.filter(o => o.n.d);
   const idag = new Date(); idag.setHours(0, 0, 0, 0);
@@ -924,7 +970,9 @@ Gjør dette:
 6. En innspill-linje som starter med ▸ er en overskrift jeg har sagt. Innspillene under den hører til greinen med det navnet. Bruk den greinen hvis den finnes, ellers lag den.${inn.forslag ? `
 7. Hvis du ser viktige ting jeg har glemt, legg dem under en egen hovedgrein som heter «Forslag fra Claude».` : ""}
 
-Svar med HELE den oppdaterte planen i én kodeblokk, i nøyaktig samme format, med «${navn}» alene på første linje. Etter kodeblokken kan du skrive korte kommentarer eller spørsmål til meg på norsk.
+${sprakFor(p) !== "nb" ? `Innspillene er diktert på ${sprakFor(p) === "sv" ? "svensk" : "dansk"}. Skriv punktene i planen på ${sprakFor(p) === "sv" ? "svensk" : "dansk"}.
+
+` : ""}Svar med HELE den oppdaterte planen i én kodeblokk, i nøyaktig samme format, med «${navn}» alene på første linje. Etter kodeblokken kan du skrive korte kommentarer eller spørsmål til meg på norsk.
 
 PLANEN NÅ:
 \`\`\`
@@ -1077,35 +1125,43 @@ function visSomTekst(){
    ===================================================================== */
 const KOMMANDOER = [
   { gruppe:"Styring (si «Direktiv» først)" },
-  { id:"pause",    vis:"pause",          ord:["pause"],                          hva:"Stopper å skrive, men lytter etter «fortsett»" },
-  { id:"fortsett", vis:"fortsett",       ord:["fortsett","fortsette","start"],   hva:"Fortsetter etter pause" },
-  { id:"avslutt",  vis:"avslutt",        ord:["avslutt","avslutte","stopp"],     hva:"Slutter å lytte" },
-  { id:"claude",   vis:"send til Claude",ord:["send til claude","til claude","send"], hva:"Stopper og kopierer alt til Claude" },
-  { id:"nyplan",   vis:"ny plan …",      ord:["ny plan","nytt prosjekt"],         hva:"Starter en ny plan. Det du sier etter (fram til pause) blir navnet, f.eks. «Direktiv ny plan Hytteturen»" },
+  { id:"pause",    vis:"pause",          ord:["pause"], sv:["paus","pausa"], da:["pause"],                          hva:"Stopper å skrive, men lytter etter «fortsett»" },
+  { id:"fortsett", vis:"fortsett",       ord:["fortsett","fortsette","start"], sv:["fortsätt","fortsätta","starta"], da:["fortsæt","fortsætte","start"],   hva:"Fortsetter etter pause" },
+  { id:"avslutt",  vis:"avslutt",        ord:["avslutt","avslutte","stopp"], sv:["avsluta","sluta","stopp"], da:["afslut","afslutte","stop"],     hva:"Slutter å lytte" },
+  { id:"claude",   vis:"send til Claude",ord:["send til claude","til claude","send"], sv:["skicka till claude","till claude","skicka"], da:["send til claude","til claude","send"], hva:"Stopper og kopierer alt til Claude" },
+  { id:"nyplan",   vis:"ny plan …",      ord:["ny plan","nytt prosjekt"], sv:["ny plan","nytt projekt"], da:["ny plan","nyt projekt"],         hva:"Starter en ny plan. Det du sier etter (fram til pause) blir navnet, f.eks. «Direktiv ny plan Hytteturen»" },
   { gruppe:"Bygge kartet (si «Sett» eller «Direktiv» først)" },
-  { id:"grein",    vis:"grein …",        ord:["grein","gren","ny grein","ny gren","hovedgrein"], hva:"Ny grein fra midten med navnet du sier. Den blir aktiv, og det du sier etterpå havner under den" },
-  { id:"under",    vis:"under …",        ord:["under","gå til","inn i"],          hva:"Går til en grein du har (finner den som ligner mest). Finnes den ikke, lages den under den aktive greinen" },
-  { id:"opp",      vis:"opp",            ord:["opp","tilbake"],                   hva:"Går ett nivå opp" },
-  { id:"midten",   vis:"midten",         ord:["midten","midt","sentrum"],         hva:"Går til midten. Det du sier etterpå blir nye hovedgreiner" },
-  { id:"ansvarlig",vis:"ansvarlig …",    ord:["ansvarlig","ansvar"],              hva:"Setter ansvarlig på punktet du sa sist" },
-  { id:"dato",     vis:"dato …",         ord:["dato","frist"],                    hva:"Setter dato på punktet du sa sist, f.eks. «sett dato 22. desember»" },
+  { id:"grein",    vis:"grein …",        ord:["grein","gren","ny grein","ny gren","hovedgrein"], sv:["gren","ny gren","huvudgren"], da:["gren","ny gren","hovedgren"], hva:"Ny grein fra midten med navnet du sier. Den blir aktiv, og det du sier etterpå havner under den" },
+  { id:"under",    vis:"under …",        ord:["under","gå til","inn i"], sv:["under","gå till","in i"], da:["under","gå til","ind i"],          hva:"Går til en grein du har (finner den som ligner mest). Finnes den ikke, lages den under den aktive greinen" },
+  { id:"opp",      vis:"opp",            ord:["opp","tilbake"], sv:["upp","tillbaka"], da:["op","tilbage"],                   hva:"Går ett nivå opp" },
+  { id:"midten",   vis:"midten",         ord:["midten","midt","sentrum"], sv:["mitten","mitt","centrum"], da:["midten","midt","centrum"],         hva:"Går til midten. Det du sier etterpå blir nye hovedgreiner" },
+  { id:"ansvarlig",vis:"ansvarlig …",    ord:["ansvarlig","ansvar"], sv:["ansvarig","ansvar"], da:["ansvarlig","ansvar"],              hva:"Setter ansvarlig på punktet du sa sist" },
+  { id:"dato",     vis:"dato …",         ord:["dato","frist"], sv:["datum","frist"], da:["dato","frist"],                    hva:"Setter dato på punktet du sa sist, f.eks. «sett dato 22. desember»" },
   { gruppe:"Tittel og overskrift (si «Sett» eller «Direktiv» først)" },
-  { id:"tittel",   vis:"tittel …",       ord:["tittel","navn"],                   hva:"Det du sier etter (fram til pause) blir navnet på planen, i midten av kartet" },
-  { id:"overskrift", vis:"overskrift …", ord:["overskrift","mellomoverskrift","grein","gren"], hva:"Det du sier etter blir en overskrift i innspillene. Det du sier etterpå havner under greinen med det navnet" },
+  { id:"tittel",   vis:"tittel …",       ord:["tittel","navn"], sv:["titel","namn"], da:["titel","navn"],                   hva:"Det du sier etter (fram til pause) blir navnet på planen, i midten av kartet" },
+  { id:"overskrift", vis:"overskrift …", ord:["overskrift","mellomoverskrift","grein","gren"], sv:["rubrik","mellanrubrik"], da:["overskrift","mellemrubrik"], hva:"Det du sier etter blir en overskrift i innspillene. Det du sier etterpå havner under greinen med det navnet" },
   { gruppe:"Tegn (si «Sett» først)", tegn:true },
-  { id:"punktum",  vis:"punktum",        ord:["punktum","."],                    hva:"Setter punktum" },
-  { id:"komma",    vis:"komma",          ord:["komma",","],                      hva:"Setter komma" },
-  { id:"sporsmal", vis:"spørsmålstegn",  ord:["spørsmålstegn","?"],              hva:"Setter spørsmålstegn" },
-  { id:"linje",    vis:"ny linje",       ord:["ny linje","linjeskift","nytt avsnitt","avsnitt","nytt punkt"], hva:"Starter et nytt innspill på ny linje" },
+  { id:"punktum",  vis:"punktum",        ord:["punktum","."], sv:["punkt"], da:["punktum"],                    hva:"Setter punktum" },
+  { id:"komma",    vis:"komma",          ord:["komma",","], sv:["komma"], da:["komma"],                      hva:"Setter komma" },
+  { id:"sporsmal", vis:"spørsmålstegn",  ord:["spørsmålstegn","?"], sv:["frågetecken"], da:["spørgsmålstegn"],              hva:"Setter spørsmålstegn" },
+  { id:"linje",    vis:"ny linje",       ord:["ny linje","linjeskift","nytt avsnitt","avsnitt","nytt punkt"], sv:["ny rad","radbrytning","nytt stycke","stycke","ny punkt"], da:["ny linje","linjeskift","nyt afsnit","afsnit","nyt punkt"], hva:"Starter et nytt innspill på ny linje" },
   { gruppe:"Rette (si «Direktiv» først)" },
-  { id:"slettset", vis:"slett siste",    ord:["slett siste setning","slett setning","slett siste linje","slett siste"], hva:"Fjerner siste setning eller linje" },
-  { id:"slettord", vis:"slett siste ord",ord:["slett siste ord","slett ord"],     hva:"Fjerner siste ord" },
-  { id:"angre",    vis:"angre",          ord:["angre","angra"],                  hva:"Henter tilbake det du sist slettet" },
-  { id:"hjelp",    vis:"hjelp",          ord:["hjelp"],                          hva:"Viser denne listen" },
+  { id:"slettset", vis:"slett siste",    ord:["slett siste setning","slett setning","slett siste linje","slett siste"], sv:["radera sista meningen","radera mening","radera sista raden","radera sista"], da:["slet sidste sætning","slet sætning","slet sidste linje","slet sidste"], hva:"Fjerner siste setning eller linje" },
+  { id:"slettord", vis:"slett siste ord",ord:["slett siste ord","slett ord"], sv:["radera sista ordet","radera ord"], da:["slet sidste ord","slet ord"],     hva:"Fjerner siste ord" },
+  { id:"angre",    vis:"angre",          ord:["angre","angra"], sv:["ångra"], da:["fortryd","fortryde"],                  hva:"Henter tilbake det du sist slettet" },
+  { id:"hjelp",    vis:"hjelp",          ord:["hjelp"], sv:["hjälp"], da:["hjælp"],                          hva:"Viser denne listen" },
 ];
-const FRASER = [];
-for (const k of KOMMANDOER) if (k.id) for (const o of k.ord) FRASER.push({ id:k.id, ord:o.split(" ") });
-FRASER.sort((a, b) => b.ord.length - a.ord.length);
+// Oppslagslister per språk, lengste fraser først. Norske ord virker alltid.
+const FRASER_SPRAK = {};
+for (const sp of Object.keys(SPRAK)){
+  const liste = [], sett = new Set();
+  for (const k of KOMMANDOER) if (k.id) for (const o of [...k.ord, ...(sp === "nb" ? [] : (k[sp] || []))]){
+    const nokkel = k.id + "|" + o;
+    if (!sett.has(nokkel)){ sett.add(nokkel); liste.push({ id:k.id, ord:o.split(" ") }); }
+  }
+  liste.sort((a, b) => b.ord.length - a.ord.length);
+  FRASER_SPRAK[sp] = liste;
+}
 const TEGN_IDER = new Set(["punktum","komma","sporsmal","linje","tittel","overskrift","grein","under","opp","midten","ansvarlig","dato"]);
 const FANGST_IDER = new Set(["tittel","overskrift","nyplan","grein","under","ansvarlig","dato"]);
 const rens = w => w.toLocaleLowerCase("nb-NO").replace(/[«»"'()]/g, "");
@@ -1115,7 +1171,7 @@ const stor = w => w.charAt(0).toLocaleUpperCase("nb-NO") + w.slice(1);
 function finnKommando(ordene, i){
   let j = i;
   while (j < ordene.length && ordene[j] === ",") j++;
-  for (const f of FRASER){
+  for (const f of FRASER_SPRAK[naSprak()]){
     let ok = true;
     for (let k = 0; k < f.ord.length; k++){ const w = ordene[j + k]; if (w === undefined || rens(w) !== f.ord[k]){ ok = false; break; } }
     if (ok) return { id:f.id, lengde:(j - i) + f.ord.length };
@@ -1126,7 +1182,11 @@ function finnKommando(ordene, i){
   }
   return null;
 }
-function tegnOrd(){ const t = rens((inn.tegnord || "").trim()); return !t ? [] : t === "sett" ? ["sett","set","sette"] : [t]; }
+function tegnOrd(){ const t = rens((inn.tegnord || "").trim()); return !t ? [] : t === "sett" ? [...new Set(["sett","set","sette", ...SPRAK[naSprak()].tegn])] : [t]; }
+// Ordet foran tegn og et eksempelord for en kommando, på et gitt språk
+const tegnordFor = sp => !inn.tegnord ? inn.nokkel : rens(inn.tegnord) === "sett" && sp !== "nb" ? stor(SPRAK[sp].tegn[0]) : inn.tegnord;
+const ordFor = (id, sp) => { const k = KOMMANDOER.find(x => x.id === id); return sp !== "nb" && k[sp] ? k[sp][0] : k.ord[0]; };
+const visOrd = (k, sp) => sp !== "nb" && k[sp] ? k[sp][0] + (FANGST_IDER.has(k.id) ? " …" : "") : k.vis;
 
 const hentInnboks = () => plan() ? plan().innboks : "";
 function settInnboks(t){
@@ -1255,14 +1315,16 @@ function nyGreinMedStemme(navn, underAktiv){
 }
 // «22. desember», «22.12», «i morgen» … blir dd.mm
 const MANEDER = ["januar","februar","mars","april","mai","juni","juli","august","september","oktober","november","desember"];
+const MANEDER_SV = ["januari","februari","mars","april","maj","juni","juli","augusti","september","oktober","november","december"];
+const MANEDER_DA = ["januar","februar","marts","april","maj","juni","juli","august","september","oktober","november","december"];
 function tolkDato(t){
   const s = t.toLocaleLowerCase("nb-NO");
   const idag = new Date();
   const dm = d => d.getDate() + "." + (d.getMonth() + 1);
-  if (/\bi dag\b/.test(s)) return dm(idag);
-  if (/\bi morgen\b/.test(s)){ const d = new Date(idag); d.setDate(d.getDate() + 1); return dm(d); }
-  let m = s.match(/(\d{1,2})\.?\s*(januar|februar|mars|april|mai|juni|juli|august|september|oktober|november|desember)/);
-  if (m) return +m[1] + "." + (MANEDER.indexOf(m[2]) + 1);
+  if (/\bi ?dag\b/.test(s)) return dm(idag);
+  if (/\bi ?morg[eo]n\b/.test(s)){ const d = new Date(idag); d.setDate(d.getDate() + 1); return dm(d); }
+  let m = s.match(/(\d{1,2})\.?\s*(?:de\s+)?(\p{L}+)/u);
+  if (m) for (const liste of [MANEDER, MANEDER_SV, MANEDER_DA]){ const i = liste.indexOf(m[2]); if (i >= 0) return +m[1] + "." + (i + 1); }
   m = s.match(/(\d{1,2})\s*[.\/]\s*(\d{1,2})/);
   if (m) return +m[1] + "." + +m[2];
   return t.trim();
@@ -1323,7 +1385,7 @@ function behandle(tekst){
     }
     if (modus === "dikterer" && tegnOrd().includes(rens(w))){
       let j = i + 1;
-      if (ordene[j] && rens(ordene[j]) === "inn") j++;
+      if (ordene[j] && ["inn", ...SPRAK[naSprak()].inn].includes(rens(ordene[j]))) j++;
       const k = finnKommando(ordene, j);
       // «sett opp» og «sett midten» teller bare som kommando når de står alene (ikke «sett opp juletreet»)
       const alene = k && !ordene.slice(j + k.lengde).some(x => !erTegn(x));
@@ -1459,7 +1521,7 @@ function lytt(){
   skalLytte = true;
   if (gjen || !SR) return;
   const g = new SR();
-  g.lang = "nb-NO"; g.continuous = true; g.interimResults = true; g.maxAlternatives = 1;
+  g.lang = SPRAK[naSprak()].kode; g.continuous = true; g.interimResults = true; g.maxAlternatives = 1;
   behandlet = new Set(); sisteFerdigRa = "";
   g.onstart = () => { feilPaRad = 0; if ($("banner").textContent.includes("mikrofonen")) $("banner").classList.add("skjult"); };
   g.onspeechstart = () => { sistHort = Date.now(); };
@@ -1618,9 +1680,37 @@ function visPlan(nyttKart){
   valgtId = null; tekstAngre = []; lagtTil = []; utkast = "";
   $("angre").disabled = !angreStabel.length;
   if (nyttKart) harTilpasset = false;
-  tegnAlt(); oppdaterInnboksKnapper();
+  tegnAlt(); oppdaterInnboksKnapper(); visSprak();
   if (nyttKart && fane === "kart") requestAnimationFrame(tilpass);
 }
+
+/* ---------- Språkvalg (hver plan husker sitt språk, nye planer får det du valgte sist) ---------- */
+function visSprak(){
+  const sp = naSprak();
+  $("sprakknapp").innerHTML = FLAGG[sp] + `<span class="kort">${SPRAK[sp].kort}</span>`;
+  $("sprakknapp").title = "Språk: " + SPRAK[sp].navn;
+  // Lytter appen på et annet språk, start lyttingen på nytt med riktig språk
+  if (typeof gjen !== "undefined" && gjen && gjen.lang !== SPRAK[sp].kode){ try { gjen.abort(); } catch(e){} }
+}
+function velgSprak(sp){
+  inn.sprak = sp; lagreInn();
+  const p = plan();
+  if (p){ p.lang = sp; endret(); }
+  visSprak(); lukkPanel();
+  toast("Språk: " + SPRAK[sp].navn + (sp === "nb" ? "" : " – norske kommandoer virker fortsatt"));
+}
+function visSprakvalg(){
+  const na = naSprak();
+  const tekst = { nb:"Bokmål. Best kvalitet.", sv:"Fungerer godt. Si f.eks. «sätt gren Vinden», «sätt ansvarig Lisa».", da:"Fungerer, men litt svakere enn norsk og svensk. Si f.eks. «sæt gren Loftet»." };
+  aapnePanel(`
+    <button class="lukk" data-lukk>Lukk</button>
+    <h2>Språk</h2>
+    <p class="inn">Velg språket du snakker. Valget gjelder denne planen og de neste du lager. Skjermtekstene er fortsatt på norsk.</p>
+    <div class="sprakvalg">${Object.entries(SPRAK).map(([k, v]) =>
+      `<button data-sp="${k}" class="${k === na ? "valgt" : ""}"><span class="flagg">${FLAGG[k]}</span><span>${v.navn}<small>${tekst[k]}</small></span></button>`).join("")}</div>`);
+  $("panel").querySelectorAll("[data-sp]").forEach(b => b.onclick = () => velgSprak(b.dataset.sp));
+}
+$("sprakknapp").addEventListener("click", visSprakvalg);
 $("plannavn").addEventListener("input", e => { const p = plan(); if (!p) return; p.rot.t = e.target.value; endret(); tegnKart(); tegnPlanliste(); });
 
 function tegnPlanliste(){
@@ -1682,50 +1772,110 @@ document.addEventListener("keydown", e => {
 });
 
 // Kommandolisten, som i Diktafon (knappen øverst, eller si «Direktiv hjelp»)
-function visKommandoer(){
-  const sett = inn.tegnord || inn.nokkel, dir = inn.nokkel;
+function visKommandoer(visSp){
+  const sp = SPRAK[visSp] ? visSp : naSprak(), dir = inn.nokkel, sett = tegnordFor(sp), sl = esc(sett.toLowerCase()), e = id => esc(ordFor(id, sp));
   let rader = "";
   for (const k of KOMMANDOER){
     if (k.gruppe){ rader += `<tr class="gruppe"><td colspan="2">${esc(k.gruppe.replace(/\s*\(.*\)$/, ""))}</td></tr>`; continue; }
     const forord = TEGN_IDER.has(k.id) ? sett : dir;
-    rader += `<tr><td><span class="nok">${esc(forord)}</span> ${esc(k.vis)}</td><td>${esc(k.hva)}</td></tr>`;
+    const ekstra = sp !== "nb" && k[sp] && k[sp][0] !== k.ord[0] ? `<br><small>(norsk: ${esc(k.vis)})</small>` : "";
+    rader += `<tr><td><span class="nok">${esc(forord)}</span> ${esc(visOrd(k, sp))}${ekstra}</td><td>${esc(k.hva)}</td></tr>`;
   }
   aapnePanel(`
     <button class="lukk" data-lukk>Lukk</button>
-    <h2>Talekommandoer</h2>
-    <p class="inn"><b>Bygge kartet, tegn, tittel og overskrift:</b> si «${esc(sett)}» først, f.eks. «${esc(sett.toLowerCase())} grein Loft». «${esc(dir)}» virker også.<br>
-    <b>Styring og sletting:</b> si «${esc(dir)}» først, f.eks. «${esc(dir)} slett siste».<br>
-    Står det noe annet etter ordet, skrives det som vanlig tekst. «${esc(sett)} opp» og «${esc(sett)} midten» må sies alene, så «sett opp juletreet» blir et vanlig punkt.</p>
+    <h2>Talekommandoer${sp !== "nb" ? " – " + SPRAK[sp].navn.toLowerCase() : ""}</h2>
+    <div class="komsprak" role="group" aria-label="Vis kommandoene på">${Object.entries(SPRAK).map(([k, v]) =>
+      `<button data-ks="${k}" class="${k === sp ? "valgt" : ""}">${FLAGG[k]}${v.navn}</button>`).join("")}</div>
+    ${sp !== naSprak() ? `<p class="inn"><b>Bare visning:</b> planen din står fortsatt på ${SPRAK[naSprak()].navn.toLowerCase()}. Bytt språk med knappen ved navnet på planen.</p>` : ""}
+    <p class="inn"><b>Bygge kartet, tegn, tittel og overskrift:</b> si «${esc(sett)}» først, f.eks. «${sl} ${e("grein")} Loft». «${esc(dir)}» virker også.<br>
+    <b>Styring og sletting:</b> si «${esc(dir)}» først, f.eks. «${esc(dir)} ${e("slettset")}».<br>
+    Står det noe annet etter ordet, skrives det som vanlig tekst. «${esc(sett)} ${e("opp")}» og «${esc(sett)} ${e("midten")}» må sies alene, så «${sl} ${e("opp")} juletreet» blir et vanlig punkt.
+    ${sp !== "nb" ? `<br><b>${SPRAK[sp].navn}:</b> de norske ordene virker også.` : ""}</p>
     <div class="eksempel"><b>Eksempel, rett på kartet:</b><br>
-      «${esc(sett.toLowerCase())} grein Loft» → ny grein, og den blir aktiv<br>
+      «${sl} ${e("grein")} Loft» → ny grein, og den blir aktiv<br>
       «rydde esker» <i>(pause)</i> → punkt under Loft<br>
-      «kaste ski, ${esc(sett.toLowerCase())} ansvarlig Ola» <i>(pause)</i> → punkt med 👤 Ola<br>
-      «${esc(sett.toLowerCase())} dato 22. desember» → 📅 22.12 på siste punkt<br>
-      «${esc(sett.toLowerCase())} under Stue» → hopper til Stue (eller lager den)<br>
-      «${esc(sett.toLowerCase())} midten» → neste ting blir en ny hovedgrein</div>
+      «kaste ski, ${sl} ${e("ansvarlig")} Ola» <i>(pause)</i> → punkt med 👤 Ola<br>
+      «${sl} ${e("dato")} 22. desember» → 📅 22.12 på siste punkt<br>
+      «${sl} ${e("under")} Stue» → hopper til Stue (eller lager den)<br>
+      «${sl} ${e("midten")}» → neste ting blir en ny hovedgrein</div>
     <table class="kom">${rader}</table>`);
+  $("panel").querySelectorAll("[data-ks]").forEach(b => b.onclick = () => { const y = $("panel").scrollTop; visKommandoer(b.dataset.ks); $("panel").scrollTop = y; });
 }
-$("komknapp").addEventListener("click", visKommandoer);
-function visHjelp(){
-  let rader = "";
-  for (const k of KOMMANDOER){
-    if (k.gruppe){ rader += `<tr><td colspan="2" style="color:var(--tekst2);font-size:.78rem;text-transform:uppercase;letter-spacing:.05em;padding-top:14px">${esc(k.gruppe)}</td></tr>`; continue; }
-    rader += `<tr><td><span class="nok">${esc(TEGN_IDER.has(k.id) ? inn.tegnord || inn.nokkel : inn.nokkel)}</span> ${esc(k.vis)}</td><td>${esc(k.hva)}</td></tr>`;
-  }
+$("komknapp").addEventListener("click", () => visKommandoer());
+
+/* ---------- Hjelp og informasjon («?») ---------- */
+const HJELP = [
+  ["bruk", "Kom i gang", () => { const sp = naSprak(), sl = esc(tegnordFor(sp).toLowerCase()), e = id => esc(ordFor(id, sp)); return `
+    <p>Hjernesprut er et hjernekart for planlegging. Midten er det du planlegger (f.eks. Julen), og greinene er det som må gjøres.</p>
+    <ol><li><b>Ny plan:</b> trykk ☰ øverst til venstre og «+ Ny plan», eller si «${esc(inn.nokkel)} ${e("nyplan")} Julen» mens du snakker.</li>
+    <li><b>Snakk inn:</b> trykk 🎤 og si «${sl} ${e("grein")} Loft». Det du sier etterpå blir punkter under Loft, ett per pause.</li>
+    <li><b>Rydd med Claude</b> når du tror du er ferdig. Claude retter, sorterer og foreslår, og du limer svaret inn igjen.</li>
+    <li><b>Fortsett på PC:</b> trykk 💾 og lagre planen på Google Disk. Åpne fila i Hjernesprut på PC-en.</li></ol>`; }],
+  ["kart", "Kartet", () => `
+    <ul><li>Trykk på et punkt for å endre tekst, ansvarlig, dato og ferdig, legge til underpunkter, flytte eller slette.</li>
+    <li>Dra for å flytte kartet. Bruk to fingre eller musehjulet for å zoome.</li>
+    <li>Greiner med mange punkter kan brettes sammen og åpnes igjen.</li>
+    <li>Den aktive greinen har en ring rundt seg. Det er der neste punkt havner.</li>
+    <li><b>↶ Angre</b> henter tilbake det du sist endret.</li>
+    <li><b>📋 Oversikt</b> viser alt som en liste, sortert på dato eller ansvarlig, og hva som er ferdig.</li></ul>`],
+  ["tale", "Snakke inn", () => { const sp = naSprak(), sett = esc(tegnordFor(sp)), sl = sett.toLowerCase(), n = esc(inn.nokkel), e = id => esc(ordFor(id, sp)); return `
+    <p>Språk nå: ${FLAGG[sp]} <b>${SPRAK[sp].navn}</b>. Eksemplene under er på dette språket.</p>
+    <h3>🗺 Rett på kartet (vanlig)</h3>
+    <ul><li>«${sl} ${e("grein")} Loft» lager en ny grein fra midten. Den blir aktiv.</li>
+    <li>Det du sier etterpå blir punkter under den, ett per pause.</li>
+    <li>«${sl} ${e("under")} Stue» går til en annen grein, «${sl} ${e("opp")}» ett nivå opp, «${sl} ${e("midten")}» tilbake til midten.</li>
+    <li>«${sl} ${e("ansvarlig")} Kari» og «${sl} ${e("dato")} 22. desember» gjelder punktet du sa sist.</li></ul>
+    <h3>✳ Fritt til Claude</h3>
+    <p>Snakk helt fritt. Alt havner i Innspill, og Claude sorterer det inn i kartet etterpå.</p>
+    <h3>Styring</h3>
+    <p>«${n} ${e("pause")}», «${n} ${e("fortsett")}», «${n} ${e("avslutt")}», «${n} ${e("slettset")}», «${n} ${e("angre")}» og «${n} ${e("hjelp")}».</p>
+    <button class="knapp hoved" id="h-kom">📋 Vis hele kommandolisten</button>`; }],
+  ["claude", "Claude", () => `
+    <ul><li><b>Send til Claude</b> kopierer planen og innspillene dine sammen med en ferdig instruks. Lim det inn i Claude-appen.</li>
+    <li>Claude plasserer innspillene, retter feil fra talegjenkjenningen og slår sammen det som er likt.</li>
+    <li><b>Rydd med Claude</b> gjør det samme med kartet slik det er, uten nye innspill.</li>
+    <li>Trykk «Kopier» under svaret i Claude, og så <b>Lim inn fra Claude</b> her. Kartet tegnes på nytt, og du kan angre.</li>
+    <li>Under Innstillinger (tannhjulet) kan du be Claude foreslå ting du har glemt.</li></ul>`],
+  ["sprak", "Språk", () => `
+    <p>Du kan snakke <b>norsk</b>, <b>svensk</b> eller <b>dansk</b>. Trykk på språkknappen (${FLAGG.nb} NO) ved navnet på planen for å bytte. Kommandolisten har egne knapper, så du kan se kommandoene på et annet språk uten å bytte.</p>
+    <ul><li>Hver plan husker sitt eget språk. Nye planer får språket du valgte sist.</li>
+    <li>På svensk sier du f.eks. «sätt gren Vinden», «sätt ansvarig Lisa», «sätt datum 22 december», «${esc(inn.nokkel)} radera sista».</li>
+    <li>På dansk sier du f.eks. «sæt gren Loftet», «sæt ansvarlig Mette», «sæt dato 22. december», «${esc(inn.nokkel)} slet sidste».</li>
+    <li>«${esc(inn.nokkel)}» er det samme på alle språk, og de norske kommandoene virker alltid.</li>
+    <li>Claude får beskjed om å skrive planen på samme språk som innspillene.</li>
+    <li>Dansk blir litt svakere gjenkjent enn norsk og svensk.</li></ul>`],
+  ["lagre", "Lagre", () => `
+    <ul><li>Planene lagres hele tiden her i nettleseren, bare på denne telefonen eller PC-en. Ingen andre ser dem.</li>
+    <li>☰ øverst til venstre viser alle planene dine.</li>
+    <li>💾 lagrer planen som fil, f.eks. på Google Disk, og åpner en fil du har lagret. Slik fortsetter du på en annen maskin.</li>
+    <li>Fila er vanlig tekst som du også kan lese selv eller lime rett inn i Claude.</li>
+    <li>Sletter du nettleserdataene for siden, forsvinner planene. Lagre som fil det du vil ta vare på.</li></ul>`],
+  ["tips", "Tips og feil", () => `
+    <ul><li><b>Virker best i Chrome</b> på Android og PC. Talegjenkjenningen trenger nett.</li>
+    <li><b>Mikrofonen virker ikke:</b> en annen app (f.eks. Diktafon eller en samtale) kan holde den. Lukk den og trykk 🎤 igjen.</li>
+    <li><b>Feil ord:</b> snakk litt saktere, og rett i kartet eller la Claude rydde etterpå.</li>
+    <li><b>Skjermen slukner:</b> slå på «Hold skjermen på mens appen lytter» under Innstillinger.</li>
+    <li>Tannhjulet har flere valg: forslag fra Claude, ny linje ved pause, hvor lenge appen lytter, og nøkkelordene.</li></ul>`],
+];
+function visHjelp(fane){
+  fane = fane || "bruk";
+  const [, , lag] = HJELP.find(h => h[0] === fane);
+  aapnePanel(`
+    <button class="lukk" data-lukk>Lukk</button>
+    <h2>Om Hjernesprut</h2>
+    <div class="hfaner" role="tablist">${HJELP.map(([id, navn]) => `<button role="tab" data-hf="${id}" class="${id === fane ? "valgt" : ""}" aria-selected="${id === fane}">${navn}</button>`).join("")}</div>
+    <div class="hfane">${lag()}</div>
+    <p class="sig">Et Enur-program · versjon ${VERSJON}</p>`);
+  $("panel").querySelectorAll("[data-hf]").forEach(b => b.onclick = () => visHjelp(b.dataset.hf));
+  if ($("h-kom")) $("h-kom").onclick = () => visKommandoer();
+}
+$("omknapp").addEventListener("click", () => visHjelp());
+
+function visInnstillinger(){
   const valg = (liste, verdi) => liste.map(([v, t]) => `<option value="${v}" ${+v === +verdi ? "selected" : ""}>${t}</option>`).join("");
   aapnePanel(`
     <button class="lukk" data-lukk>Lukk</button>
-    <h2>Slik bruker du Hjernesprut</h2>
-    <ol class="steg">
-      <li><b>Ny plan:</b> trykk ☰ og «+ Ny plan», eller si «Direktiv ny plan Julen» mens du dikterer.</li>
-      <li><b>Snakk inn på kartet</b> (🗺 Rett på kartet): trykk 🎤 og si «sett grein Loft». Alt du sier etterpå blir punkter under Loft, ett per pause. «Sett under Stue» går til en annen grein, «sett opp» og «sett midten» går tilbake, og «sett ansvarlig Kari» og «sett dato 22.12» gjelder siste punkt.</li>
-      <li><b>Rydd med Claude</b> når du tror du er ferdig: lim inn i Claude, som retter, sorterer og foreslår. Vil du heller snakke helt fritt og la Claude sortere alt, velg ✳ Fritt til Claude.</li>
-      <li><b>Lim inn fra Claude:</b> kopier svaret og trykk knappen. Kartet og oversikten tegnes på nytt.</li>
-      <li><b>Fortsett på PC:</b> trykk 💾 og «Lagre på Google Disk». Åpne fila i Hjernesprut på PC-en.</li>
-    </ol>
-    <p class="inn">I kartet kan du trykke på et punkt for å endre tekst, ansvarlig, dato og ferdig, legge til underpunkter, flytte eller slette. Dra for å flytte kartet, og bruk to fingre eller musehjulet for å zoome.</p>
-    <button class="knapp" id="h-kom">📋 Se alle talekommandoer</button>
-    <h2 style="margin-top:18px">Innstillinger</h2>
+    <h2>Innstillinger</h2>
     <div class="felt bryter"><label for="i-forslag">Be Claude foreslå ting jeg har glemt<small>Havner under «Forslag fra Claude»</small></label><input type="checkbox" id="i-forslag" ${inn.forslag ? "checked" : ""}></div>
     <div class="felt"><label for="i-nylinje">Ny linje ved pause i talen</label><select id="i-nylinje">${valg([[0, "Av"], [2, "Etter 2 sekunder"], [3, "Etter 3 sekunder"], [4, "Etter 4 sekunder"], [6, "Etter 6 sekunder"]], inn.nylinje)}</select></div>
     <div class="felt"><label for="i-pause">Slutt å lytte etter stillhet i</label><select id="i-pause">${valg([[30, "30 sekunder"], [60, "1 minutt"], [120, "2 minutter"], [300, "5 minutter"], [0, "Aldri"]], inn.pause)}</select></div>
@@ -1733,16 +1883,17 @@ function visHjelp(){
       <div class="felt"><label for="i-nok">Nøkkelord for styring</label><input type="text" id="i-nok" value="${esc(inn.nokkel)}"></div>
       <div class="felt"><label for="i-tegn">Ord foran tegn</label><input type="text" id="i-tegn" value="${esc(inn.tegnord)}"></div>
     </div>
-    <div class="felt bryter"><label for="i-vaken">Hold skjermen på mens appen lytter</label><input type="checkbox" id="i-vaken" ${inn.vaken ? "checked" : ""}></div>`);
-  $("h-kom").onclick = visKommandoer;
+    <div class="felt bryter"><label for="i-vaken">Hold skjermen på mens appen lytter</label><input type="checkbox" id="i-vaken" ${inn.vaken ? "checked" : ""}></div>
+    <button class="knapp" id="i-sprak">${FLAGG[naSprak()]} Språk: ${SPRAK[naSprak()].navn}</button>`);
   $("i-forslag").onchange = e => { inn.forslag = e.target.checked; lagreInn(); };
   $("i-nylinje").onchange = e => { inn.nylinje = +e.target.value; lagreInn(); };
   $("i-pause").onchange = e => { inn.pause = +e.target.value; lagreInn(); };
   $("i-nok").oninput = e => { inn.nokkel = e.target.value.trim().split(/\s+/)[0] || STD.nokkel; lagreInn(); };
   $("i-tegn").oninput = e => { inn.tegnord = e.target.value.trim().split(/\s+/)[0] || ""; lagreInn(); };
   $("i-vaken").onchange = e => { inn.vaken = e.target.checked; lagreInn(); };
+  $("i-sprak").onclick = visSprakvalg;
 }
-$("innstknapp").onclick = visHjelp;
+$("innstknapp").onclick = visInnstillinger;
 
 /* ---------- Små hjelpere ---------- */
 let toastTimer;
