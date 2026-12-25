@@ -4,9 +4,11 @@ Planlegg noe fra scratch som et **rundt hjernekart**, for eksempel julen. Det du
 
 **Adresse:** https://enurpriv.github.io/hjernesprut/
 **Delekopi (for andre):** https://hjernesprut.enurr.workers.dev, oppdateres automatisk fra GitHub
-**Versjon:** 1.0 (står nederst i «?»-vinduet)
+**Versjon:** 1.1 (står nederst i «?»-vinduet)
 
 ## Slik virker det
+**Tomt startbilde:** en ny plan er tom, med «Hva planlegger du?» i midten og stiplede streker som viser hvor greinene kommer. Trykk 🎤 og si det, f.eks. «Julen». Det første du sier blir midten, og hver pause etterpå blir en ny grein. «Direktiv ny plan» gir et nytt, tomt kart (navnet kan sies rett etter). Det finnes ikke lenger noe juleeksempel.
+
 **Rett på kartet (standard):** trykk 🎤 og bygg kartet med stemmen mens du ser det vokse. «Sett grein Loft» lager en grein fra midten og gjør den aktiv (den får en lysende ring). Alt du sier etterpå blir punkter under den, ett per pause. «Sett under Stue» går til en grein du har (den som ligner mest), eller lager den. «Sett opp» og «sett midten» går tilbake. «Sett ansvarlig Kari» og «sett dato 22. desember» gjelder punktet du sa sist. «Direktiv slett siste» fjerner siste punkt. Trykk **Rydd med Claude** når du tror du er ferdig, lim svaret tilbake og fortsett.
 
 **Fritt til Claude:** snakk helt fritt, og la Claude sortere alt:
@@ -22,7 +24,7 @@ Du kan også endre alt direkte i kartet: trykk på et punkt for å endre tekst, 
 Du kan snakke **norsk, svensk eller dansk**, som i Diktafon. Trykk på flagget ved navnet på planen. Hver plan husker sitt språk, og nye planer får det du valgte sist. Svenske og danske kommandoer: «sätt gren …», «sätt ansvarig …», «sätt datum …», «Direktiv radera sista» / «sæt gren …», «sæt ansvarlig …», «sæt dato …», «Direktiv slet sidste». De norske kommandoene virker alltid. Claude får beskjed om å skrive planen på samme språk. Skjermtekstene er på norsk.
 
 ## Hjelp
-Den gule **?**-knappen øverst til høyre åpner hjelpen i faner: Kom i gang, Kartet, Snakke inn, Claude, Språk, Lagre, Tips og feil. Nederst står «Et Enur-program · versjon 1.0». Tannhjulet har innstillingene, og listeknappen viser alle talekommandoene (med knapper for norsk, svensk og dansk).
+Den gule **?**-knappen øverst til høyre åpner hjelpen i faner: Kom i gang, Kartet, Snakke inn, Claude, Språk, Lagre, Tips og feil. Nederst står «Et Enur-program · versjon 1.1». Tannhjulet har innstillingene, og listeknappen viser alle talekommandoene (med knapper for norsk, svensk og dansk).
 
 ## Visninger
 - **Kart:** rundt hjernekart med fargede greiner, zoom og dra, brett sammen greiner, lagre som bilde.
@@ -45,6 +47,6 @@ Julen
 - `.github/workflows/del-cloudflare.yml` – lager en ren delekopi (uten README og uten spor av GitHub) og legger den ut på Cloudflare hver gang appen endres
 
 ## Status
-Laget 20.12.2026. Versjon 1.0 (25.12.2026): standardpakken (versjonsnummer, gul «?»-hjelp med signatur, ingen spor av GitHub eller navn), svensk og dansk, og automatisk delekopi på Cloudflare.
+Laget 20.12.2026. Versjon 1.0 (25.12.2026): standardpakken (versjonsnummer, gul «?»-hjelp med signatur, ingen spor av GitHub eller navn), svensk og dansk, og automatisk delekopi på Cloudflare. Versjon 1.1: tomt startbilde i stedet for juleeksempelet, og planen kan startes muntlig.
 
 **Senere muligheter (ikke bestilt):** automatisk lagring og henting fra Google Disk (krever Google-innlogging), datoer inn i Google Kalender, dra punkter med fingeren for å flytte dem.

@@ -239,7 +239,7 @@ code{background:var(--flate2);border:1px solid var(--linje);border-radius:6px;pa
   </button>
   <div class="logo"></div>
   <h1>Hjernesprut</h1>
-  <input id="plannavn" aria-label="Navn på planen" placeholder="Navn på planen">
+  <input id="plannavn" aria-label="Navn på planen" placeholder="Hva planlegger du?">
   <button class="sprakknapp" id="sprakknapp" title="Språk" aria-label="Språk"></button>
   <div class="rom"></div>
   <button class="ikonknapp" id="lagreknapp" title="Lagre eller åpne fil" aria-label="Lagre eller åpne fil">
@@ -363,7 +363,7 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", 
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 const erAndroid = /Android/i.test(navigator.userAgent);
 
-const VERSJON = "1.0";
+const VERSJON = "1.1";
 
 /* ---------- Innstillinger ---------- */
 const STD = { nokkel:"Direktiv", tegnord:"Sett", nylinje:3, pause:120, vaken:true, forslag:true };
@@ -407,32 +407,6 @@ function lagre(straks){
 }
 const plan = () => planer.find(p => p.id === aktivId);
 
-function eksempelplan(){
-  const tekst = `Julen
-  Julaftenmat
-    Ribbe @Kari 23.12
-    Surkål og rødkål
-    Medisterkaker
-    Riskrem til dessert
-  Første juledag
-    Pinnekjøtt @Per 24.12
-    Kålrabistappe
-  Gaver
-    Liste over hvem som skal ha
-    Pakke inn @Ola 22.12
-    Sende pakker i posten 15.12 ✓
-  Juletre og pynt
-    Hente juletre 20.12
-    Lys i vinduene ✓
-    Pynte treet lille julaften
-  Stelle huset
-    Vaske kjøkken
-    Bytte gardiner
-  Gjester
-    Invitere familien ✓
-    Ordne soveplass`;
-  return lesTekst(tekst).rot;
-}
 function nyPlan(navn, rot){
   const p = { id:"p" + Date.now(), lang: sprakFor(null), rot: rot || nyNode(navn || "Ny plan"), innboks:"", endret:Date.now() };
   planer.unshift(p); aktivId = p.id; angreStabel = [];
@@ -559,6 +533,7 @@ let harTilpasset = false;
 const korte = (s, maks) => s.length > maks ? s.slice(0, maks - 1).trimEnd() + "…" : s;
 const tekstBredde = (s, px, fet) => { const c = tekstBredde.c || (tekstBredde.c = document.createElement("canvas").getContext("2d")); c.font = (fet ? "700 " : "500 ") + px + "px system-ui,Segoe UI,Roboto,sans-serif"; return c.measureText(s).width; };
 
+const TOM_MIDTE = "Hva planlegger du?";
 function beregnOppsett(rot){
   // 1) Mål hvert punkt
   const alle = [];
@@ -566,7 +541,7 @@ function beregnOppsett(rot){
     n._dybde = dybde; n._farge = farge;
     const px = dybde === 1 ? 16 : dybde === 2 ? 14 : 13;
     n._px = px;
-    n._vis = korte(n.t, dybde === 1 ? 26 : 34);
+    n._vis = dybde === 0 && !n.t ? TOM_MIDTE : korte(n.t, dybde === 1 ? 26 : 34);
     const meta = [n.a ? "👤 " + n.a : "", n.d ? "📅 " + n.d : "", n.b && n.barn.length ? "＋" + tellAlle(n) : ""].filter(Boolean).join("   ");
     n._meta = meta;
     n._w = Math.max(tekstBredde((n.f ? "✓ " : "") + n._vis, px, dybde === 1), meta ? tekstBredde(meta, 11) : 0) + 26;
@@ -656,6 +631,23 @@ function tegnKart(){
     const valgt = n.id === valgtId ? " valgt" : "";
     if (n._dybde === 0){
       const ferdige = fremdrift(rot);
+      // Tom plan: stiplede streker som viser hvor greinene kommer (lagres ikke)
+      if (!rot.barn.length){
+        for (let i = 0; i < 6; i++){
+          const v = (i + 0.5) * Math.PI / 3, x1 = Math.cos(v) * (rot._r + 14), y1 = Math.sin(v) * (rot._r + 14), x2 = Math.cos(v) * (rot._r + 95), y2 = Math.sin(v) * (rot._r + 75);
+          noder += `<g class="tomgrein" pointer-events="none" opacity=".45"><path d="M${x1.toFixed(1)},${y1.toFixed(1)} L${x2.toFixed(1)},${y2.toFixed(1)}" stroke="${FARGER[i % FARGER.length]}" stroke-width="3" stroke-dasharray="7 7" stroke-linecap="round"/>
+            <rect x="${(x2 + (Math.cos(v) < 0 ? -70 : 0)).toFixed(1)}" y="${(y2 - 13).toFixed(1)}" width="70" height="26" rx="13" fill="none" stroke="${FARGER[i % FARGER.length]}" stroke-width="2" stroke-dasharray="6 5"/></g>`;
+        }
+      }
+      if (!rot.t){
+        noder += `<g class="node${valgt}" data-id="${n.id}">
+        <circle class="pille" r="${rot._r}" fill="url(#rotfarge)" stroke="none" opacity=".85"/>
+        <circle r="${rot._r + 6}" fill="none" stroke="url(#rotfarge)" stroke-width="2" stroke-dasharray="6 5" opacity=".5"/>
+        <text text-anchor="middle" y="0" font-size="18" font-weight="800" fill="#fff">${esc(TOM_MIDTE)}</text>
+        <text text-anchor="middle" y="22" font-size="12" fill="#fff" opacity=".9">Trykk 🎤 og si det</text>
+      </g>`;
+        continue;
+      }
       noder += `<g class="node${valgt}" data-id="${n.id}">
         <circle class="pille" r="${rot._r}" fill="url(#rotfarge)" stroke="none"/>
         <circle r="${rot._r + 6}" fill="none" stroke="url(#rotfarge)" stroke-width="2" opacity=".35"/>
@@ -685,7 +677,8 @@ function tegnKart(){
   }
   verden.innerHTML = `<defs><linearGradient id="rotfarge" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#7b2ff7"/><stop offset="1" stop-color="#e0157f"/></linearGradient></defs>` + lenker + noder;
   // Utstrekning (for «vis hele kartet» og bilde)
-  let x0 = -rot._r, y0 = -rot._r, x1 = rot._r, y1 = rot._r;
+  const ytre = rot.barn.length ? rot._r : rot._r + 170;
+  let x0 = -ytre, y0 = -ytre * .8, x1 = ytre, y1 = ytre * .8;
   for (const n of alle) if (n._dybde){ x0 = Math.min(x0, n._bx); y0 = Math.min(y0, n._by); x1 = Math.max(x1, n._bx + n._w); y1 = Math.max(y1, n._by + n._h); }
   sisteUtstrekning = { x0, y0, x1, y1 };
   if (!harTilpasset){ if (tilpass()) harTilpasset = true; } else brukVis();
@@ -972,7 +965,7 @@ Gjør dette:
 
 ${sprakFor(p) !== "nb" ? `Innspillene er diktert på ${sprakFor(p) === "sv" ? "svensk" : "dansk"}. Skriv punktene i planen på ${sprakFor(p) === "sv" ? "svensk" : "dansk"}.
 
-` : ""}Svar med HELE den oppdaterte planen i én kodeblokk, i nøyaktig samme format, med «${navn}» alene på første linje. Etter kodeblokken kan du skrive korte kommentarer eller spørsmål til meg på norsk.
+` : ""}Svar med HELE den oppdaterte planen i én kodeblokk, i nøyaktig samme format, ${p.rot.t.trim() ? `med «${navn}» alene på første linje.` : "med et kort navn på planen (finn det ut fra innspillene) alene på første linje."} Etter kodeblokken kan du skrive korte kommentarer eller spørsmål til meg på norsk.
 
 PLANEN NÅ:
 \`\`\`
@@ -1129,7 +1122,7 @@ const KOMMANDOER = [
   { id:"fortsett", vis:"fortsett",       ord:["fortsett","fortsette","start"], sv:["fortsätt","fortsätta","starta"], da:["fortsæt","fortsætte","start"],   hva:"Fortsetter etter pause" },
   { id:"avslutt",  vis:"avslutt",        ord:["avslutt","avslutte","stopp"], sv:["avsluta","sluta","stopp"], da:["afslut","afslutte","stop"],     hva:"Slutter å lytte" },
   { id:"claude",   vis:"send til Claude",ord:["send til claude","til claude","send"], sv:["skicka till claude","till claude","skicka"], da:["send til claude","til claude","send"], hva:"Stopper og kopierer alt til Claude" },
-  { id:"nyplan",   vis:"ny plan …",      ord:["ny plan","nytt prosjekt"], sv:["ny plan","nytt projekt"], da:["ny plan","nyt projekt"],         hva:"Starter en ny plan. Det du sier etter (fram til pause) blir navnet, f.eks. «Direktiv ny plan Hytteturen»" },
+  { id:"nyplan",   vis:"ny plan …",      ord:["ny plan","nytt prosjekt"], sv:["ny plan","nytt projekt"], da:["ny plan","nyt projekt"],         hva:"Starter en ny, tom plan. Det du sier etter (fram til pause) blir navnet, f.eks. «Direktiv ny plan Hytteturen». Sier du ingenting, blir det første du sier navnet" },
   { gruppe:"Bygge kartet (si «Sett» eller «Direktiv» først)" },
   { id:"grein",    vis:"grein …",        ord:["grein","gren","ny grein","ny gren","hovedgrein"], sv:["gren","ny gren","huvudgren"], da:["gren","ny gren","hovedgren"], hva:"Ny grein fra midten med navnet du sier. Den blir aktiv, og det du sier etterpå havner under den" },
   { id:"under",    vis:"under …",        ord:["under","gå til","inn i"], sv:["under","gå till","in i"], da:["under","gå til","ind i"],          hva:"Går til en grein du har (finner den som ligner mest). Finnes den ikke, lages den under den aktive greinen" },
@@ -1253,6 +1246,8 @@ function leggPunkt(){
   utkast = "";
   if (!tekst){ oppdaterStatus(); return null; }
   const p = plan(); if (!p) return null;
+  // Tom plan: det første du sier blir midten (navnet på planen)
+  if (!p.rot.t.trim()){ settTittel(stor(tekst)); toast("Navn: " + stor(tekst) + ". Si det første som skal gjøres."); oppdaterStatus(); return null; }
   const forelder = aktivNode() || p.rot;
   const info = lesLinje(tekst);
   if (!info.t){ oppdaterStatus(); return null; }
@@ -1482,6 +1477,12 @@ function utfor(id){
   if (id === "avslutt"){ settModus("av"); toast("⏹ Sluttet å lytte"); return; }
   if (id === "claude"){ settModus("av"); $("tilClaude").click(); return; }
   if (id === "hjelp"){ visKommandoer(); return; }
+  if (id === "nyplan"){
+    if (fangst && fangst.ord.length) fullforFangst();
+    if (kartModus() && utkast.trim()) leggPunkt();
+    fangst = null; nyPlan(null, nyNode("")); harTilpasset = false; tegnKart();
+    startFangst("tittel"); toast("Ny plan. Si hva du planlegger …"); return;
+  }
   if (FANGST_IDER.has(id)){ startFangst(id); return; }
   if (id === "opp" || id === "midten"){
     if (fangst && fangst.ord.length) fullforFangst();
@@ -1733,7 +1734,7 @@ function tegnPlanliste(){
     if (!slett.dataset.sikker){ slett.dataset.sikker = 1; slett.textContent = "Trykk igjen for å slette «" + korte(p.rot.t, 20) + "»"; setTimeout(() => { slett.textContent = "🗑 Slett planen som er åpen"; delete slett.dataset.sikker; }, 3500); return; }
     const plass = planer.indexOf(p);
     planer = planer.filter(x => x !== p); aktivId = planer[0] ? planer[0].id : null;
-    if (!aktivId) nyPlan("Ny plan"); else { lagre(true); visPlan(true); }
+    if (!aktivId) nyPlan(null, nyNode("")); else { lagre(true); visPlan(true); }
     tegnPlanliste();
     visStripe("Slettet «" + korte(p.rot.t, 24) + "»", "Angre", () => { planer.splice(plass, 0, p); aktivId = p.id; lagre(true); visPlan(true); tegnPlanliste(); });
   };
@@ -1807,7 +1808,8 @@ $("komknapp").addEventListener("click", () => visKommandoer());
 const HJELP = [
   ["bruk", "Kom i gang", () => { const sp = naSprak(), sl = esc(tegnordFor(sp).toLowerCase()), e = id => esc(ordFor(id, sp)); return `
     <p>Hjernesprut er et hjernekart for planlegging. Midten er det du planlegger (f.eks. Julen), og greinene er det som må gjøres.</p>
-    <ol><li><b>Ny plan:</b> trykk ☰ øverst til venstre og «+ Ny plan», eller si «${esc(inn.nokkel)} ${e("nyplan")} Julen» mens du snakker.</li>
+    <ol><li><b>Start med stemmen:</b> en ny plan er tom, med «Hva planlegger du?» i midten. Trykk 🎤 og si det, f.eks. «Julen». Det blir midten, og hver pause etterpå blir en ny grein.</li>
+    <li><b>Ny plan:</b> si «${esc(inn.nokkel)} ${e("nyplan")}» (gjerne med navnet etter), eller trykk ☰ øverst til venstre og «+ Ny plan».</li>
     <li><b>Snakk inn:</b> trykk 🎤 og si «${sl} ${e("grein")} Loft». Det du sier etterpå blir punkter under Loft, ett per pause.</li>
     <li><b>Rydd med Claude</b> når du tror du er ferdig. Claude retter, sorterer og foreslår, og du limer svaret inn igjen.</li>
     <li><b>Fortsett på PC:</b> trykk 💾 og lagre planen på Google Disk. Åpne fila i Hjernesprut på PC-en.</li></ol>`; }],
@@ -1919,7 +1921,8 @@ const STOTTE_TEKST = "Denne nettleseren kan ikke gjøre tale om til tekst. Åpne
 matchMedia("(prefers-color-scheme: dark)").addEventListener("change", tegnKart);
 
 /* ---------- Oppstart ---------- */
-if (!planer.length){ const p = nyPlan(null, eksempelplan()); p.innboks = ""; lagre(true); }
+// Første gang: tomt kart med «Hva planlegger du?» i midten
+if (!planer.length) nyPlan(null, nyNode(""));
 if (!plan()) aktivId = planer[0].id;
 visPlan(true); tegnPlanliste(); settModus("av"); visModus();
 if (!SR) visBanner(STOTTE_TEKST);
