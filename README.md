@@ -50,3 +50,8 @@ Julen
 Laget 20.12.2026. Versjon 1.0 (25.12.2026): standardpakken (versjonsnummer, gul «?»-hjelp med signatur, ingen spor av GitHub eller navn), svensk og dansk, og automatisk delekopi på Cloudflare. Versjon 1.1: tomt startbilde i stedet for juleeksempelet, og planen kan startes muntlig.
 
 **Senere muligheter (ikke bestilt):** automatisk lagring og henting fra Google Disk (krever Google-innlogging), datoer inn i Google Kalender, dra punkter med fingeren for å flytte dem.
+
+## Besøkstelling (fra versjon 1.2)
+Bare delekopien teller besøk, med Cloudflare Web Analytics (sidevisninger, land og type enhet, ikke hvem).
+Jobben `.github/workflows/del-cloudflare.yml` setter inn kodelinjen og en linje i hjelpen der `index.html` har merkene `telling-hjelp` og `telling-kode`.
+Adressen på GitHub teller ingenting. Tom `TELLEKODE` i jobben slår tellingen av.

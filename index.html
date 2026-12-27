@@ -363,7 +363,7 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", 
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 const erAndroid = /Android/i.test(navigator.userAgent);
 
-const VERSJON = "1.1";
+const VERSJON = "1.2";
 
 /* ---------- Innstillinger ---------- */
 const STD = { nokkel:"Direktiv", tegnord:"Sett", nylinje:3, pause:120, vaken:true, forslag:true };
@@ -1867,7 +1867,7 @@ function visHjelp(fane){
     <h2>Om Hjernesprut</h2>
     <div class="hfaner" role="tablist">${HJELP.map(([id, navn]) => `<button role="tab" data-hf="${id}" class="${id === fane ? "valgt" : ""}" aria-selected="${id === fane}">${navn}</button>`).join("")}</div>
     <div class="hfane">${lag()}</div>
-    <p class="sig">Et Enur-program · versjon ${VERSJON}</p>`);
+    <!-- telling-hjelp --><p class="sig">Et Enur-program · versjon ${VERSJON}</p>`);
   $("panel").querySelectorAll("[data-hf]").forEach(b => b.onclick = () => visHjelp(b.dataset.hf));
   if ($("h-kom")) $("h-kom").onclick = () => visKommandoer();
 }
@@ -1929,5 +1929,6 @@ if (!SR) visBanner(STOTTE_TEKST);
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 window.addEventListener("pagehide", () => lagre(true));
 </script>
+<!-- telling-kode -->
 </body>
 </html>
