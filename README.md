@@ -24,7 +24,7 @@ Du kan også endre alt direkte i kartet: trykk på et punkt for å endre tekst, 
 Du kan snakke **norsk, svensk eller dansk**, som i Diktafon. Trykk på flagget ved navnet på planen. Hver plan husker sitt språk, og nye planer får det du valgte sist. Svenske og danske kommandoer: «sätt gren …», «sätt ansvarig …», «sätt datum …», «Direktiv radera sista» / «sæt gren …», «sæt ansvarlig …», «sæt dato …», «Direktiv slet sidste». De norske kommandoene virker alltid. Claude får beskjed om å skrive planen på samme språk. Skjermtekstene er på norsk.
 
 ## Hjelp
-Den gule **?**-knappen øverst til høyre åpner hjelpen i faner: Kom i gang, Kartet, Snakke inn, Claude, Språk, Lagre, Tips og feil, Personvern. Nederst står knappen «💬 Gi tilbakemelding» (feil, forslag, ros eller annet, med frivillig e-post, sendes til en egen mottaker og blir en sak i et privat repo) og «Et Enur-program · versjon 1.3». Tannhjulet har innstillingene, og listeknappen viser alle talekommandoene (med knapper for norsk, svensk og dansk).
+Den gule **?**-knappen øverst til høyre åpner hjelpen i faner: Kom i gang, Kartet, Snakke inn, Claude, Språk, Lagre, Tips og feil, Personvern. Nederst står knappen «💬 Gi tilbakemelding» (feil, forslag, ros eller annet, med frivillig e-post, sendes til en egen mottaker og blir en sak i et privat repo) og «Et Enur-program · versjon 1.4». Tannhjulet har innstillingene, og listeknappen viser alle talekommandoene (med knapper for norsk, svensk og dansk).
 
 ## Visninger
 - **Kart:** rundt hjernekart med fargede greiner, zoom og dra, brett sammen greiner, lagre som bilde.
@@ -47,6 +47,8 @@ Julen
 - `.github/workflows/del-cloudflare.yml` – lager en ren delekopi (uten README og uten spor av GitHub) og legger den ut på Cloudflare hver gang appen endres
 
 ## Status
+Versjon 1.4 (29.12.2026): 👍 tommel opp ved siden av tilbakemeldingsknappen under «?». Bare programnavnet sendes, og nettleseren husker at den er gitt.
+
 Laget 20.12.2026. Versjon 1.0 (25.12.2026): standardpakken (versjonsnummer, gul «?»-hjelp med signatur, ingen spor av GitHub eller navn), svensk og dansk, og automatisk delekopi på Cloudflare. Versjon 1.1: tomt startbilde i stedet for juleeksempelet, og planen kan startes muntlig. Versjon 1.3 (27.12.2026): knapp for tilbakemelding og hjelpefane «Personvern».
 
 **Senere muligheter (ikke bestilt):** automatisk lagring og henting fra Google Disk (krever Google-innlogging), datoer inn i Google Kalender, dra punkter med fingeren for å flytte dem.
