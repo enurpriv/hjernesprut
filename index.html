@@ -244,6 +244,7 @@ code{background:var(--flate2);border:1px solid var(--linje);border-radius:6px;pa
 .hfane h3{font-size:1rem;margin:14px 0 4px}
 .hfane p,.hfane li{font-size:.93rem;line-height:1.5}
 .hfane ul,.hfane ol{padding-left:20px;margin:6px 0}
+a.flere.flere{display:inline-block;margin:4px 0 8px;padding:12px 20px;border-radius:999px;background:#1f7a4c;color:#fff;font-weight:700;text-decoration:none}
 .sig{margin:18px 0 0;padding-top:10px;border-top:1px solid var(--linje);text-align:right;font-weight:600;color:var(--tekst2);font-size:.9rem;letter-spacing:.02em}
 @media(max-width:440px){
   header{gap:5px;padding-left:8px;padding-right:8px}
@@ -424,7 +425,7 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", 
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 const erAndroid = /Android/i.test(navigator.userAgent);
 
-const VERSJON = "1.5";
+const VERSJON = "1.6";
 
 /* ---------- Innstillinger ---------- */
 const STD = { nokkel:"Direktiv", tegnord:"Sett", nylinje:3, pause:120, vaken:true, forslag:true };
@@ -1934,9 +1935,13 @@ const HJELP = [
     <h3>Hvis du gir tommel opp</h3>
     <p>Da får vi vite at programmet har fått én tommel opp til, og ingenting om hvem som ga den. Antallet lagres hos Cloudflare og kan vises på Enurs verksted. Nettleseren din husker at du har trykket. Trykk en gang til for å ta tommelen tilbake.</p>
     <h3>Slik er det i dag</h3>
-    <p>Programmet har ingen reklame og ingen innlogging, og det bruker ikke informasjonskapsler (cookies). Hvis noe av dette endrer seg, står det her.</p>
+    <p>Programmet har ingen reklame og ingen innlogging, og det bruker ikke informasjonskapsler (cookies). Hvis noe av dette endrer seg, står det her.</p>`],
+  ["bak", "Hvem står bak?", () => `
     <h3>Hvem har laget dette?</h3>
-    <p>Dette er et hobbyprosjekt. Ideene er mine, og jeg bestemmer hvordan alt skal virke. Claude, en KI-assistent, tegner og skriver koden etter mine beskrivelser. Ingen programmer regnes som ferdige før jeg har prøvd dem og godkjent at de er blitt slik jeg vil ha dem.</p>`],
+    <p>Dette er et hobbyprosjekt. Ideene er mine, og jeg bestemmer hvordan alt skal virke. Claude, en KI-assistent, tegner og skriver koden etter mine beskrivelser. Ingen programmer regnes som ferdige før jeg har prøvd dem og godkjent at de er blitt slik jeg vil ha dem.</p>
+    <h3>Liker du dette programmet?</h3>
+    <p>Da finner du kanskje flere du liker i Enurs verksted. Alt er gratis, og ingenting må installeres.</p>
+    <p><a class="flere" href="https://verksted.enurr.workers.dev/" target="_blank" rel="noopener">Se flere programmer</a></p>`],
 ];
 function visHjelp(fane){
   fane = fane || "bruk";
