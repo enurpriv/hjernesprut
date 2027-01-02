@@ -4,7 +4,7 @@ Planlegg noe fra scratch som et **rundt hjernekart**, for eksempel julen. Det du
 
 **Adresse:** https://enurpriv.github.io/hjernesprut/
 **Delekopi (for andre):** https://hjernesprut.enurr.workers.dev, oppdateres automatisk fra GitHub
-**Versjon:** 1.6 (står nederst i «?»-vinduet)
+**Versjon:** 1.7 (står nederst i «?»-vinduet)
 
 ## Slik virker det
 **Tomt startbilde:** en ny plan er tom, med «Hva planlegger du?» i midten og stiplede streker som viser hvor greinene kommer. Trykk 🎤 og si det, f.eks. «Julen». Det første du sier blir midten, og hver pause etterpå blir en ny grein. «Direktiv ny plan» gir et nytt, tomt kart (navnet kan sies rett etter). Det finnes ikke lenger noe juleeksempel.
@@ -47,6 +47,8 @@ Julen
 - `.github/workflows/del-cloudflare.yml` – lager en ren delekopi (uten README og uten spor av GitHub) og legger den ut på Cloudflare hver gang appen endres
 
 ## Status
+Versjon 1.7 (2.1.2027): hjelpevinduet er bredere på PC, og fanene går over flere linjer, så alle er synlige på både PC og mobil.
+
 Versjon 1.6 (30.12.2026): ny hjelpefane «Hvem står bak?», med lenke til Enurs verksted.
 
 Versjon 1.5 (30.12.2026): «Hvem har laget dette?» nederst i hjelpefanen «Personvern».

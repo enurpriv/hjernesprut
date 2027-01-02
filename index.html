@@ -193,6 +193,7 @@ code{background:var(--flate2);border:1px solid var(--linje);border-radius:6px;pa
 /* ---------- Tilbakemelding ---------- */
 .panel .bunnrad{position:sticky;bottom:calc(-1*max(18px,env(safe-area-inset-bottom)));background:var(--flate);margin:14px 0 0;padding:10px 0 max(14px,env(safe-area-inset-bottom))}
 .bunnrad .sig{margin-top:10px}
+@media(max-height:500px){.panel .bunnrad{position:static}}   /* lav skjerm: mer plass til teksten */
 #tbKnapp{display:block;width:100%;min-height:48px;border:0;border-radius:14px;background:#1f7a4a;color:#fff;font-weight:700}
 #tbVindu{z-index:28}
 #tbVindu [hidden]{display:none}
@@ -238,11 +239,13 @@ code{background:var(--flate2);border:1px solid var(--linje);border-radius:6px;pa
 .komsprak{display:flex;gap:6px;margin:8px 0 4px;flex-wrap:wrap}
 .komsprak button{display:flex;align-items:center;gap:6px;border:1px solid var(--linje);background:var(--flate2);border-radius:20px;padding:6px 12px;font-weight:600;font-size:.88rem;color:var(--tekst)}
 .komsprak button.valgt{background:var(--lilla);border-color:var(--lilla);color:#fff}
-.hfaner{display:flex;gap:6px;overflow-x:auto;margin:10px 0 12px;padding-bottom:2px}
-.hfaner button{flex:none;border:1px solid var(--linje);background:var(--flate2);border-radius:20px;padding:7px 13px;font-weight:600;font-size:.88rem;color:var(--tekst)}
+.panel:has(.hfaner){max-width:740px}
+.hfaner{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px}
+.hfaner button{flex:none;min-height:40px;border:1px solid var(--linje);background:var(--flate2);border-radius:20px;padding:7px 13px;font-weight:600;font-size:.88rem;color:var(--tekst)}
 .hfaner button.valgt{background:var(--lilla);border-color:var(--lilla);color:#fff}
 .hfane h3{font-size:1rem;margin:14px 0 4px}
-.hfane p,.hfane li{font-size:.93rem;line-height:1.5}
+.hfane p,.hfane li{font-size:.93rem;line-height:1.5;max-width:68ch}
+@media(max-width:480px){.hfaner{gap:5px}.hfaner button{padding-left:10px;padding-right:10px}}
 .hfane ul,.hfane ol{padding-left:20px;margin:6px 0}
 a.flere.flere{display:inline-block;margin:4px 0 8px;padding:12px 20px;border-radius:999px;background:#1f7a4c;color:#fff;font-weight:700;text-decoration:none}
 .sig{margin:18px 0 0;padding-top:10px;border-top:1px solid var(--linje);text-align:right;font-weight:600;color:var(--tekst2);font-size:.9rem;letter-spacing:.02em}
@@ -425,7 +428,7 @@ const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", 
 const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
 const erAndroid = /Android/i.test(navigator.userAgent);
 
-const VERSJON = "1.6";
+const VERSJON = "1.7";
 
 /* ---------- Innstillinger ---------- */
 const STD = { nokkel:"Direktiv", tegnord:"Sett", nylinje:3, pause:120, vaken:true, forslag:true };
@@ -1955,8 +1958,6 @@ function visHjelp(fane){
     <p class="sig" id="sig">Et Enur-program · versjon ${VERSJON}</p></div>`);
   $("tbKnapp").onclick = () => { lukkPanel(); aapneTilbake(); };
   $("panel").querySelectorAll("[data-hf]").forEach(b => b.onclick = () => visHjelp(b.dataset.hf));
-  const rad = $("panel").querySelector(".hfaner"), valgt = rad.querySelector(".valgt");   // hold den valgte fanen synlig
-  rad.scrollLeft = valgt.offsetLeft - rad.offsetLeft - (rad.clientWidth - valgt.offsetWidth) / 2;
   if ($("h-kom")) $("h-kom").onclick = () => visKommandoer();
 }
 $("omknapp").addEventListener("click", () => visHjelp());
